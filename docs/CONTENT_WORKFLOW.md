@@ -8,11 +8,7 @@ Open the admin dashboard locally:
 http://127.0.0.1:8000/Admin.html
 ```
 
-The current local admin PIN is defined in `js/admin.js`:
-
-```text
-angle-admin
-```
+Set the existing `ADMIN_API_TOKEN` in the Node service environment. Nginx must pass the authenticated API request to Node with an `X-Admin-Token` header; the Node server checks that header against the environment value.
 
 Use the dashboard to manage:
 
@@ -30,6 +26,14 @@ The dashboard always saves to browser storage first. When the Node server is run
 ```text
 data/admin-posts.json
 ```
+
+The admin fetches a compact summary for the list, retrieves a full post only when editing, and updates/deletes one post by ID. The server keeps the older collection endpoints for imports and older admin pages. For deployments where the API runs outside the website root, set `DATA_DIR` to the live data directory (on the current VPS, `/var/www/theangle/data`). JSON API responses support gzip compression, and public pages request embedded images separately so those large image payloads are not repeated in the posts-list response.
+
+### API Login and VPS Configuration
+
+All post write routes require a valid `X-Admin-Token` request header that matches `ADMIN_API_TOKEN`. This API token check is separate from the existing browser Basic Auth. On the VPS, also set `NODE_ENV=production` and `DATA_DIR=/var/www/theangle/data`. Keep the token in a root-readable environment file or the service manager's secret store, not in the repository.
+
+For local use, set a local `ADMIN_API_TOKEN` and configure the local reverse proxy to pass it as `X-Admin-Token`; setting the environment variable alone is not enough. Keep the browser's Basic Auth settings separate and unchanged.
 
 If the dashboard shows a browser-only or file-mode warning, start the local server and open the admin page through `http://127.0.0.1:8000/Admin.html` instead of opening `Admin.html` directly from File Explorer.
 

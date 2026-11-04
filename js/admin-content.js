@@ -93,7 +93,7 @@
 
   async function readPosts() {
     try {
-      const response = await fetch(POSTS_API, { cache: 'no-store' });
+      const response = await fetch(`${POSTS_API}?view=public`, { cache: 'no-store' });
       if (!response.ok) throw new Error('Posts API unavailable.');
       const posts = await response.json();
       if (!Array.isArray(posts)) throw new Error('Invalid posts payload.');
@@ -112,6 +112,26 @@
       } catch (jsonError) {
         return filterDeletedPosts(readLocalPosts());
       }
+    }
+  }
+
+  async function readPost(idOrSlug) {
+    try {
+      const response = await fetch(`${POSTS_API}/${encodeURIComponent(idOrSlug)}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Post API unavailable.');
+      return await response.json();
+    } catch (error) {
+      let posts = [];
+      try {
+        const response = await fetch(POSTS_JSON, { cache: 'no-store' });
+        if (response.ok) posts = await response.json();
+      } catch (jsonError) {
+        posts = readLocalPosts();
+      }
+      const slug = slugify(idOrSlug);
+      return posts.find(function (post) {
+        return post.id === idOrSlug || postSlug(post) === slug;
+      }) || null;
     }
   }
 
@@ -167,6 +187,15 @@
     return images[category] || images.Articles;
   }
 
+  function postImage(post) {
+    if (post && post.image) return post.image;
+    if (post && post.hasImage && post.id) {
+      const version = encodeURIComponent(post.updatedAt || post.createdAt || '1');
+      return `${POSTS_API}/${encodeURIComponent(post.id)}/image?v=${version}`;
+    }
+    return fallbackImage(post && post.category);
+  }
+
   function isExternalUrl(value) {
     return /^https?:\/\//i.test(String(value || '').trim());
   }
@@ -196,7 +225,8 @@
   }
 
   function postHref(post) {
-    if (post.pdfData) return post.pdfData;
+    if (post.pdfData && !post.hasPdf) return post.pdfData;
+    if (post.hasPdf) return articleDetailHref(post);
     if (isExternalUrl(post.url) && !hasYoutubeUrl(post.url)) return post.url;
     return articleDetailHref(post);
   }
@@ -206,8 +236,8 @@
   }
 
   function createStoryCard(post) {
-    const action = post.pdfData ? 'Open PDF' : (post.category === 'Podcast' ? 'Listen' : 'Read More');
-    const image = post.image || fallbackImage(post.category);
+    const action = (post.pdfData || post.hasPdf) ? 'Open PDF' : (post.category === 'Podcast' ? 'Listen' : 'Read More');
+    const image = postImage(post);
     const href = postHref(post);
     const target = linkTarget(post);
     const tags = tagHtml(post);
@@ -228,9 +258,9 @@
   }
 
   function createArticleCard(post) {
-    const image = post.image || fallbackImage(post.category);
+    const image = postImage(post);
     const href = postHref(post);
-    const action = post.pdfData ? 'Open PDF' : 'Read More &rarr;';
+    const action = (post.pdfData || post.hasPdf) ? 'Open PDF' : 'Read More &rarr;';
     const target = linkTarget(post);
     const tags = tagHtml(post);
 
@@ -438,7 +468,7 @@
   }
 
   function articleFigureHtml(post) {
-    const image = post.image || fallbackImage(post.category);
+    const image = postImage(post);
     const caption = post.imageCaption || post.subtitle || post.excerpt || `Featured image for ${post.title}`;
 
     return `
@@ -651,10 +681,9 @@
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
     const slug = slugify(params.get('slug'));
-    const posts = await publishedPosts();
-    const post = posts.find(function (item) {
-      return (slug && postSlug(item) === slug) || item.id === id;
-    });
+    const loadedPost = await readPost(id || slug);
+    const post = loadedPost && loadedPost.status === 'published' ? loadedPost : null;
+    const relatedPosts = post ? await publishedPosts() : [];
 
     if (!post) {
       detail.innerHTML = `
@@ -669,7 +698,7 @@
       return true;
     }
 
-    const image = post.image || fallbackImage(post.category);
+    const image = postImage(post);
     setArticleSeo(post, image);
     detail.innerHTML = `
       <section class="hero-section">
@@ -701,6 +730,7 @@
             </div>
           </div>
           ${post.excerpt ? `<div class="article-intro">${escapeHtml(post.excerpt)}</div>` : ''}
+          ${post.pdfData ? `<p><a href="${escapeHtml(post.pdfData)}" target="_blank" rel="noopener">Open attached PDF: ${escapeHtml(post.pdfName || 'PDF')}</a></p>` : ''}
           ${tagHtml(post)}
           ${articleFigureHtml(post)}
           ${youtubeEmbedHtml(post)}
@@ -708,7 +738,7 @@
           ${authorCardHtml(post)}
         </div>
       </section>
-      ${relatedArticlesHtml(post, posts)}
+      ${relatedArticlesHtml(post, relatedPosts)}
       ${connectSectionHtml()}
     `;
     return true;

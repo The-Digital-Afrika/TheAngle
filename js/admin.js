@@ -176,11 +176,35 @@
 
   async function readPosts() {
     const localPosts = readLocalPosts();
-    const posts = await fetchJson(POSTS_API, POSTS_JSON, localPosts);
-    const mergedPosts = mergePosts(localPosts, Array.isArray(posts) ? posts : []);
-    postsCache = mergedPosts;
-    saveLocalPosts(mergedPosts);
-    return mergedPosts;
+    try {
+      const response = await fetch(`${POSTS_API}?view=summary`, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Posts API unavailable.');
+      const posts = await response.json();
+      if (!Array.isArray(posts)) throw new Error('Invalid posts payload.');
+      postsCache = posts;
+      saveLocalPosts(posts);
+      return posts;
+    } catch (error) {
+      const posts = await fetchJson(POSTS_API, POSTS_JSON, localPosts);
+      postsCache = Array.isArray(posts) ? posts : localPosts;
+      return postsCache;
+    }
+  }
+
+  async function readPost(id) {
+    try {
+      const response = await fetch(`${POSTS_API}/${encodeURIComponent(id)}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Post API unavailable.');
+      return await response.json();
+    } catch (error) {
+      const posts = await fetchJson(POSTS_API, POSTS_JSON, []);
+      return Array.isArray(posts) ? posts.find(function (post) { return post.id === id; }) : null;
+    }
+  }
+
+  async function readAllPosts() {
+    const posts = await fetchJson(POSTS_API, POSTS_JSON, readLocalPosts());
+    return Array.isArray(posts) ? posts : [];
   }
 
   async function readAuthors() {
@@ -217,6 +241,8 @@
         body: JSON.stringify(payload)
       });
       if (!response.ok) throw new Error('API unavailable.');
+      const result = await response.json();
+      if (!result || result.ok !== true) throw new Error('API did not confirm the save.');
       return 'api';
     } catch (error) {
       return 'local';
@@ -233,6 +259,31 @@
       setStatus('Saved in this browser only. Export Posts, then replace data/admin-posts.json on Hostinger to update the website.');
     }
     return mode;
+  }
+
+  async function savePost(post) {
+    const index = postsCache.findIndex(function (item) { return item.id === post.id; });
+    if (index >= 0) postsCache[index] = post;
+    else postsCache.unshift(post);
+    saveLocalPosts(postsCache);
+    const mode = await saveApi(`${POSTS_API}/${encodeURIComponent(post.id)}`, post);
+    return mode;
+  }
+
+  async function removePost(id) {
+    try {
+      const response = await fetch(`${POSTS_API}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!response.ok) throw new Error('Post API unavailable.');
+      const result = await response.json();
+      if (!result || result.ok !== true) throw new Error('API did not confirm the delete.');
+      postsCache = postsCache.filter(function (post) { return post.id !== id; });
+      saveLocalPosts(postsCache);
+      return 'api';
+    } catch (error) {
+      postsCache = postsCache.filter(function (post) { return post.id !== id; });
+      saveLocalPosts(postsCache);
+      return 'local';
+    }
   }
 
   async function saveAuthors(authors) {
@@ -625,7 +676,11 @@
     const existingIndex = posts.findIndex(function (item) {
       return item.id === currentId;
     });
-    const existingPost = existingIndex >= 0 ? posts[existingIndex] : null;
+    const existingPost = existingIndex >= 0 ? await readPost(currentId) : null;
+    if (existingIndex >= 0 && !existingPost) {
+      setStatus('Could not load the full post from the server. Reload the admin and try again.');
+      return;
+    }
     let post;
 
     try {
@@ -644,21 +699,17 @@
       return;
     }
 
-    if (existingIndex >= 0) {
-      post.createdAt = posts[existingIndex].createdAt || post.updatedAt;
-      posts[existingIndex] = post;
-    } else {
-      post.createdAt = post.updatedAt;
-      posts.unshift(post);
-    }
+    post.createdAt = (existingPost && existingPost.createdAt) || post.updatedAt;
 
     forgetDeletedPost(post.id);
 
-    const saveMode = await savePosts(posts);
+    const saveMode = await savePost(post);
     resetForm();
     await renderPosts(false);
     if (saveMode === 'api') {
       setStatus(post.status === 'published' ? 'Post published to the site.' : 'Draft saved.');
+    } else {
+      setStatus('Post saved in this browser only. The website was not updated. Check that the VPS Node API is running and can write to data/admin-posts.json; export and deploy the posts JSON as a workaround.');
     }
   }
 
@@ -688,10 +739,9 @@
     updateAuthorPreview(post);
   }
 
-  function editPost(id) {
-    const post = postsCache.find(function (item) {
-      return item.id === id;
-    });
+  async function editPost(id) {
+    setStatus('Loading post…');
+    const post = await readPost(id);
     if (!post) return;
 
     setFieldValue('post-id', post.id);
@@ -733,20 +783,16 @@
 
   async function deletePost(id) {
     rememberDeletedPost(id);
-    const posts = (await readPosts()).filter(function (post) {
-      return post.id !== id;
-    });
-    await savePosts(posts);
+    const mode = await removePost(id);
     await renderPosts(false);
     closeDeleteModal();
-    setStatus('Post deleted.');
+    setStatus(mode === 'api' ? 'Post deleted.' : 'Post removed in this browser only. The website was not updated.');
   }
 
   async function togglePost(id) {
-    const posts = await readPosts();
-    const target = posts.find(function (post) {
-      return post.id === id;
-    });
+    const target = await readPost(id);
+    if (!target) return;
+    const posts = postsCache;
     const nextStatus = target && target.status === 'published' ? 'draft' : 'published';
 
     if (target && nextStatus === 'published') {
@@ -765,24 +811,24 @@
     }
 
     const statusChangedAt = new Date().toISOString();
-    const updatedPosts = posts.map(function (post) {
-      if (post.id !== id) return post;
-      return Object.assign({}, post, {
-        slug: post.slug || uniqueSlug(post.title, posts, post.id),
-        imageAlt: post.imageAlt || post.title,
-        metaTitle: post.metaTitle || (post.title || '').slice(0, 60),
-        status: nextStatus,
-        publishedAt: nextStatus === 'published' ? statusChangedAt : '',
-        updatedAt: statusChangedAt
-      });
+    const updatedPost = Object.assign({}, target, {
+      slug: target.slug || uniqueSlug(target.title, posts, target.id),
+      imageAlt: target.imageAlt || target.title,
+      metaTitle: target.metaTitle || (target.title || '').slice(0, 60),
+      status: nextStatus,
+      publishedAt: nextStatus === 'published' ? statusChangedAt : '',
+      updatedAt: statusChangedAt
     });
-    await savePosts(updatedPosts);
+    const saveMode = await savePost(updatedPost);
     await renderPosts(false);
-    setStatus(nextStatus === 'published' ? 'Post published.' : 'Post unpublished.');
+    setStatus(saveMode === 'api'
+      ? (nextStatus === 'published' ? 'Post published.' : 'Post unpublished.')
+      : 'Post status changed in this browser only. The website was not updated. Check the VPS Node API and data/admin-posts.json write access.');
   }
 
-  function exportPosts() {
-    const payload = JSON.stringify(postsCache, null, 2);
+  async function exportPosts() {
+    const posts = await readAllPosts();
+    const payload = JSON.stringify(posts, null, 2);
     const blob = new Blob([payload], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
@@ -1058,7 +1104,8 @@
     const updatedTags = tagsCache.filter(function (tag) {
       return tag.id !== id;
     });
-    const updatedPosts = postsCache.map(function (post) {
+    const allPosts = await readAllPosts();
+    const updatedPosts = allPosts.map(function (post) {
       return Object.assign({}, post, {
         tags: postTagIds(post).filter(function (tagId) {
           return tagId !== id;

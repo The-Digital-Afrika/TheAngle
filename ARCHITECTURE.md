@@ -63,6 +63,12 @@ It serves files from the project root and currently supports this writable API:
 ```text
 GET /api/posts
 PUT /api/posts
+GET /api/posts?view=summary
+GET /api/posts?view=public
+GET /api/posts/:id
+PUT /api/posts/:id
+DELETE /api/posts/:id
+GET /api/posts/:id/image
 ```
 
 The API persists posts to:
@@ -70,6 +76,8 @@ The API persists posts to:
 ```text
 data/admin-posts.json
 ```
+
+`DATA_DIR` can override the data folder when the API runs separately from the website, for example `DATA_DIR=/var/www/theangle/data`. JSON API responses over 512 bytes are gzip-compressed when the client advertises gzip support. Summary and public list responses omit article bodies and embedded PDF data; embedded featured images are served on demand from `/api/posts/:id/image`.
 
 The server also protects against path traversal by resolving requested paths and ensuring they remain inside the project root.
 
@@ -96,10 +104,10 @@ The `data/` folder is the lightweight content store:
 ### Admin Editing Flow
 
 1. An editor opens `Admin.html`.
-2. `js/admin.js` asks for the admin PIN.
+2. `js/admin.js` signs in through the server-side auth endpoint.
 3. After login, it loads posts, authors, tags, and homepage settings.
 4. Edits are saved to browser `localStorage` first.
-5. Posts are also saved through `PUT /api/posts` when the local Node server is running.
+5. The admin loads post summaries, loads one full record when editing, and saves or deletes by post ID. Bulk imports retain the collection `PUT /api/posts` route.
 6. If the API is unavailable, the admin dashboard keeps the content in the browser and allows export.
 
 ## Current Backend Limitation
@@ -113,7 +121,7 @@ The browser code is prepared to call these APIs:
 /api/homepage
 ```
 
-The current root `server.js` only implements `/api/posts`. Authors, tags, and homepage settings are read from static JSON files or browser storage, but they are not persisted through the server API yet.
+The posts API supports both the legacy collection routes and the summary/detail/per-post routes. Authors, tags, and homepage settings are read from static JSON files or browser storage, but they are not persisted through the server API yet.
 
 Recommended future improvement:
 
@@ -146,8 +154,9 @@ Local-only files that usually should not be deployed:
 
 ## Security Notes
 
-- The admin PIN is stored in front-end JavaScript, so it is only a lightweight local editing gate.
-- Do not treat `Admin.html` as a secure production CMS without adding real authentication.
+- Editor sign-in uses a server-side session; the older browser-only PIN was not a security boundary.
+- Post mutations require `X-Admin-Token` to match the server's `ADMIN_API_TOKEN` environment value. Browser Basic Auth remains the reverse proxy's responsibility.
+- Public post reads remain unauthenticated so site visitors can load published content. The current API also retains the legacy full collection GET for compatibility.
 - Uploaded images and PDFs can be stored as data URLs in JSON, which can make `admin-posts.json` large.
 - Validate large content before committing or deploying.
 
@@ -161,7 +170,7 @@ Short-term improvements:
 
 Long-term improvements:
 
-- Replace the front-end PIN with real authentication.
+- Add persistent shared-session storage or an identity provider if the admin needs multiple application instances.
 - Move content storage to a database or hosted CMS if multiple editors need to work at the same time.
 - Add automated checks for broken links and malformed JSON.
 - Add a deployment pipeline from GitHub to the hosting provider.
