@@ -61,6 +61,7 @@
   let homepageCache = {};
   let slugEdited = false;
   let metaTitleEdited = false;
+  let localApiTokenPromise = null;
 
   const homepageDefaults = {
     heroCategory: 'Elections',
@@ -231,13 +232,25 @@
     return homepageCache;
   }
 
+  async function adminApiHeaders() {
+    const hostname = window.location.hostname;
+    if (hostname !== 'localhost' && hostname !== '127.0.0.1' && hostname !== '[::1]') return {};
+    if (!localApiTokenPromise) {
+      localApiTokenPromise = fetch('/api/local-config', { cache: 'no-store' })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .catch(function () { return null; });
+    }
+    const config = await localApiTokenPromise;
+    return config && config.adminApiToken ? { 'X-Admin-Token': config.adminApiToken } : {};
+  }
+
   async function saveApi(apiUrl, payload) {
     if (IS_FILE_MODE) return 'file';
 
     try {
       const response = await fetch(apiUrl, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: Object.assign({ 'Content-Type': 'application/json' }, await adminApiHeaders()),
         body: JSON.stringify(payload)
       });
       if (!response.ok) throw new Error('API unavailable.');
@@ -272,7 +285,10 @@
 
   async function removePost(id) {
     try {
-      const response = await fetch(`${POSTS_API}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      const response = await fetch(`${POSTS_API}/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: await adminApiHeaders()
+      });
       if (!response.ok) throw new Error('Post API unavailable.');
       const result = await response.json();
       if (!result || result.ok !== true) throw new Error('API did not confirm the delete.');

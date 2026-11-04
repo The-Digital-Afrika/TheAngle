@@ -9,6 +9,9 @@ const port = Number(process.env.PORT || 8000);
 const host = process.env.HOST || '127.0.0.1';
 const dataDir = process.env.DATA_DIR || path.join(root, 'data');
 const postsFile = path.join(dataDir, 'admin-posts.json');
+const authorsFile = path.join(dataDir, 'admin-authors.json');
+const tagsFile = path.join(dataDir, 'admin-tags.json');
+const homepageFile = path.join(dataDir, 'homepage-settings.json');
 const maxBodyBytes = 15 * 1024 * 1024;
 const expectedToken = process.env.ADMIN_API_TOKEN;
 
@@ -61,23 +64,107 @@ function readPosts() {
     });
 }
 
+async function readJsonStore(filePath, label, fallback, isValid) {
+  let contents;
+  try {
+    contents = await fs.promises.readFile(filePath, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') return fallback;
+    throw error;
+  }
+
+  let value;
+  try {
+    value = JSON.parse(contents);
+  } catch (error) {
+    throw new Error(`${label} data contains invalid JSON.`);
+  }
+  if (!isValid(value)) throw new Error(`${label} data has an invalid format.`);
+  return value;
+}
+
+async function persistJsonStore(filePath, value) {
+  await fs.promises.mkdir(dataDir, { recursive: true });
+  const temporaryFile = `${filePath}.${process.pid}.${crypto.randomBytes(8).toString('hex')}.tmp`;
+  try {
+    await fs.promises.writeFile(temporaryFile, JSON.stringify(value, null, 2), 'utf8');
+    await fs.promises.rename(temporaryFile, filePath);
+  } catch (error) {
+    await fs.promises.unlink(temporaryFile).catch(() => {});
+    throw error;
+  }
+}
+
 async function persistPosts(posts) {
-    await fs.promises.mkdir(dataDir, { recursive: true });
-    const temporaryFile = `${postsFile}.${process.pid}.tmp`;
-    await fs.promises.writeFile(temporaryFile, JSON.stringify(posts, null, 2), 'utf8');
-    await fs.promises.rename(temporaryFile, postsFile);
+  return persistJsonStore(postsFile, posts);
 }
 
 let writeQueue = Promise.resolve();
+function serializeWrite(operationCallback) {
+  const operation = writeQueue.catch(() => {}).then(operationCallback);
+  writeQueue = operation.then(() => undefined, () => undefined);
+  return operation;
+}
+
 function updatePosts(mutator) {
-  const operation = writeQueue.catch(() => {}).then(async () => {
+  return serializeWrite(async () => {
     const posts = await readPosts();
     const result = await mutator(posts);
     if (result && result.posts) await persistPosts(result.posts);
     return result && result.value;
   });
-  writeQueue = operation.then(() => undefined, () => undefined);
-  return operation;
+}
+
+function isRecordArray(value) {
+  return Array.isArray(value) && value.every(item => item && typeof item === 'object' && !Array.isArray(item) &&
+    (typeof item.id === 'string' || typeof item.id === 'number') && String(item.id).trim() !== '' &&
+    typeof item.name === 'string');
+}
+
+const jsonApiResources = {
+  '/api/authors': { filePath: authorsFile, label: 'Authors', fallback: [], isValid: isRecordArray },
+  '/api/tags': { filePath: tagsFile, label: 'Tags', fallback: [], isValid: isRecordArray },
+  '/api/homepage': {
+    filePath: homepageFile,
+    label: 'Homepage settings',
+    fallback: {},
+    isValid: value => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+  }
+};
+
+async function handleJsonResourceApi(request, response, resource) {
+  if (request.method === 'GET') {
+    const value = await readJsonStore(resource.filePath, resource.label, resource.fallback, resource.isValid);
+    sendJson(request, response, 200, value);
+    return;
+  }
+
+  if (request.method !== 'PUT') {
+    sendJson(request, response, 405, { error: 'Method not allowed.' });
+    return;
+  }
+
+  if (!expectedToken) {
+    sendJson(request, response, 503, { error: 'Admin API token is not configured.' });
+    return;
+  }
+  if (!hasValidAdminToken(request)) {
+    sendJson(request, response, 401, { error: 'Invalid or missing X-Admin-Token header.' });
+    return;
+  }
+
+  const value = await readRequestBody(request);
+  if (!resource.isValid(value)) {
+    sendJson(request, response, 400, { error: `${resource.label} payload has an invalid format.` });
+    return;
+  }
+
+  await serializeWrite(async () => {
+    // Do not replace an existing file if it is already malformed or unreadable.
+    await readJsonStore(resource.filePath, resource.label, resource.fallback, resource.isValid);
+    await persistJsonStore(resource.filePath, value);
+  });
+  sendJson(request, response, 200, { ok: true });
 }
 
 function readRequestBody(request) {
@@ -109,6 +196,32 @@ function hasValidAdminToken(request) {
   const receivedDigest = crypto.createHash('sha256').update(receivedToken).digest();
   const expectedDigest = crypto.createHash('sha256').update(String(expectedToken || '')).digest();
   return Boolean(expectedToken) && crypto.timingSafeEqual(receivedDigest, expectedDigest);
+}
+
+function isLoopbackAddress(address) {
+  return address === '127.0.0.1' || address === '::1' || address === '::ffff:127.0.0.1';
+}
+
+function handleLocalConfig(request, response, url) {
+  if (request.method !== 'GET' || process.env.NODE_ENV === 'production' ||
+      process.env.ALLOW_LOCAL_API_TOKEN !== '1' || host !== '127.0.0.1' || !expectedToken ||
+      !isLoopbackAddress(request.socket.remoteAddress)) {
+    sendJson(request, response, 404, { error: 'Not found.' });
+    return;
+  }
+
+  let requestHost = '';
+  try {
+    requestHost = new URL(`http://${request.headers.host || ''}`).hostname.replace(/^\[|\]$/g, '');
+  } catch (error) {
+    sendJson(request, response, 400, { error: 'Invalid Host header.' });
+    return;
+  }
+  if (requestHost !== 'localhost' && !isLoopbackAddress(requestHost)) {
+    sendJson(request, response, 404, { error: 'Not found.' });
+    return;
+  }
+  sendJson(request, response, 200, { adminApiToken: expectedToken });
 }
 
 function summaryPost(post, includeImage) {
@@ -248,6 +361,26 @@ const server = http.createServer(async (request, response) => {
         sendJson(request, response, 500, { error: 'Could not process posts request.' });
       }
     }
+    return;
+  }
+
+  const jsonResource = jsonApiResources[url.pathname];
+  if (jsonResource) {
+    try {
+      await handleJsonResourceApi(request, response, jsonResource);
+    } catch (error) {
+      if (error.statusCode) {
+        sendJson(request, response, error.statusCode, { error: error.message });
+      } else {
+        console.error(`${jsonResource.label} API error:`, error);
+        sendJson(request, response, 500, { error: `Could not process ${jsonResource.label.toLowerCase()} request.` });
+      }
+    }
+    return;
+  }
+
+  if (url.pathname === '/api/local-config') {
+    handleLocalConfig(request, response, url);
     return;
   }
 

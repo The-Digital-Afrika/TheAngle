@@ -57,6 +57,8 @@ Many pages also contain inline page-specific styles. When changing shared behavi
 - `http`
 - `fs`
 - `path`
+- `zlib`
+- `crypto`
 
 It serves files from the project root and currently supports this writable API:
 
@@ -69,6 +71,12 @@ GET /api/posts/:id
 PUT /api/posts/:id
 DELETE /api/posts/:id
 GET /api/posts/:id/image
+GET /api/authors
+PUT /api/authors
+GET /api/tags
+PUT /api/tags
+GET /api/homepage
+PUT /api/homepage
 ```
 
 The API persists posts to:
@@ -78,6 +86,8 @@ data/admin-posts.json
 ```
 
 `DATA_DIR` can override the data folder when the API runs separately from the website, for example `DATA_DIR=/var/www/theangle/data`. JSON API responses over 512 bytes are gzip-compressed when the client advertises gzip support. Summary and public list responses omit article bodies and embedded PDF data; embedded featured images are served on demand from `/api/posts/:id/image`.
+
+Authors and tags use JSON arrays stored in `admin-authors.json` and `admin-tags.json`. Homepage settings use a JSON object stored in `homepage-settings.json`. All `PUT` routes require a valid `X-Admin-Token` header. Writes validate the existing file and payload, then write to a temporary file and rename it atomically.
 
 The server also protects against path traversal by resolving requested paths and ensuring they remain inside the project root.
 
@@ -156,6 +166,7 @@ Local-only files that usually should not be deployed:
 
 - Editor sign-in uses a server-side session; the older browser-only PIN was not a security boundary.
 - Post mutations require `X-Admin-Token` to match the server's `ADMIN_API_TOKEN` environment value. Browser Basic Auth remains the reverse proxy's responsibility.
+- Direct local development can explicitly enable a loopback-only token config with `ALLOW_LOCAL_API_TOKEN=1`; production must leave this disabled.
 - Public post reads remain unauthenticated so site visitors can load published content. The current API also retains the legacy full collection GET for compatibility.
 - Uploaded images and PDFs can be stored as data URLs in JSON, which can make `admin-posts.json` large.
 - Validate large content before committing or deploying.
