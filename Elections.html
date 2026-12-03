@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="Logo-1-removebg-preview.png">
+    <link rel="icon" type="image/png" href="/Logo-1-removebg-preview.png">
     <title>Elections | The Angle Africa</title>
-    <link rel="icon" type="image/png" href="Logo-1-removebg-preview.png">
+    <link rel="icon" type="image/png" href="/Logo-1-removebg-preview.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -520,13 +520,56 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="css/responsive.css?v=20260612">
+    <link rel="stylesheet" href="/css/responsive.css?v=20260612">
+
+<style id="wp-category-grid">
+
+.articles-grid[data-admin-content] {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 32px;
+    align-items: stretch;
+}
+
+.articles-grid[data-admin-content] .article-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    grid-column: auto !important;
+    overflow: hidden;
+}
+
+.articles-grid[data-admin-content] .article-image {
+    width: 100%;
+    height: 240px;
+    background-size: cover;
+    background-position: center;
+}
+
+@media (max-width: 1024px) {
+    .articles-grid[data-admin-content] {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .articles-grid[data-admin-content] {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 20px;
+    }
+}
+
+</style>
+
+<link rel="stylesheet" href="/css/content-grids.css?v=1">
 </head>
 <body>
     <!-- Header -->
     <header>
         <div class="container header-container">
-            <div class="logo"><img src="Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
+            <div class="logo"><img src="/Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
             
             <nav id="main-nav">
                 <ul>
@@ -568,101 +611,6 @@
             <p class="section-subtitle">Explore our in-depth analysis of African elections, digital voting systems, and the intersection of technology and democracy across the continent.</p>
             
             <div class="articles-grid" data-admin-content="category-elections">
-                <!-- Article 1 -->
-                <a class="article-card" href="Elections/Politicians.html" aria-label="Read Do politicians deliberately sabotage ICT adoption in African elections?">
-                    <div class="article-image" style="background-image: url('assets/articles/politicians-ict-mind.jpeg');">
-                        <div class="article-category">Elections</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Do politicians deliberately sabotage ICT adoption in African elections?</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Gedion Onyango</span>
-                            <span class="article-date">Sep 2, 2024</span>
-                        </div>
-                        <p class="article-excerpt">In recent years, there has been a surge in the adoption of Information and Communication Technology (ICT) tools in global elections, revolutionizing how we conduct democratic processes.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-                
-                <!-- Article 2 -->
-                <a class="article-card" href="Elections/E-Voting.html" aria-label="Read E-voting versus paper ballots">
-                    <div class="article-image" style="background-image: url('assets/articles/e-voting-wireframes.jpeg');">
-                        <div class="article-category">Elections</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">E-voting versus paper ballots</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Prof. Colin Thakur</span>
-                            <span class="article-date">May 19, 2024</span>
-                        </div>
-                        <p class="article-excerpt">South Africa's paper-based elections to date, have largely been free-and-fair. The absence of Electoral Court cases regarding ballot production or integrity speaks to this success.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-                
-                <!-- Article 3 -->
-                <a class="article-card" href="Elections/African.html" aria-label="Read Are African elections manipulated by foreign disinformation campaigns?">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Elections</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Are African elections manipulated by foreign disinformation campaigns?</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Tom Mboya</span>
-                            <span class="article-date">Apr 17, 2024</span>
-                        </div>
-                        <p class="article-excerpt">2024 is touted as the biggest election year in history. More than 80 national elections are scheduled to take place, affecting the lives of billions of people globally.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-                
-                <!-- Article 4 -->
-                <a class="article-card" href="Elections/Social.html" aria-label="Read Is social media weakening Africa's democracy?">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1494172961521-33799ddd43a5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Elections</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Is social media weakening Africa's democracy?</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Blessmore Nhikiti</span>
-                            <span class="article-date">Apr 17, 2024</span>
-                        </div>
-                        <p class="article-excerpt">The political tradition has always been to campaign for votes through a combination of nationwide rallies, media coverage and papering neighborhoods with campaign materials.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-                
-                <!-- Article 5 -->
-                <a class="article-card" href="Elections/Digital.html" aria-label="Read Elections in a Digital Africa - 2024">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1495020689067-958852a7765e?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Elections</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Elections in a Digital Africa – 2024</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Stanley Moloto</span>
-                            <span class="article-date">Apr 9, 2024</span>
-                        </div>
-                        <p class="article-excerpt">As over 17 African countries gear up for elections in 2024, The Digital Afrikan, in partnership with The Mail & Guardian, Tayarisha Poe and others examine the digital landscape.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-                
-                <!-- Article 6 -->
-                <a class="article-card" href="Elections/Electronicvoting.html" aria-label="Read Is South Africa ready for electronic voting?">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Elections</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Is South Africa ready for electronic voting?</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Maxwell Maseko</span>
-                            <span class="article-date">Apr 9, 2024</span>
-                        </div>
-                        <p class="article-excerpt">At least nineteen African countries will go to the polls in 2024 to choose national and regional leaders. Some observers argue it's time to embrace digital voting technologies.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
             </div>
         </div>
     </section>
@@ -714,7 +662,7 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-column">
-                    <h3><img src="assets/brand/angle_logo.png" alt="The Angle Africa" class="footer-logo"></h3>
+                    <h3><img src="/assets/brand/angle_logo.png" alt="The Angle Africa" class="footer-logo"></h3>
                     <p style="color: #cccccc; margin-bottom: 20px;">Delivering accurate, timely, and impactful news from Africa and around the world. Our mission is to inform, educate, and inspire.</p>
                 
                 </div>
@@ -808,7 +756,8 @@
             });
         });
     </script>
-    <script src="js/admin-content.js?v=20261103post-api-v2"></script>
-    <script src="js/mobile.js?v=20260604"></script>
+    <script src="js/wordpress-adapter.js?v=wp-final-cleanup-1"></script>
+    <script src="js/admin-content.js?v=wp-final-cleanup-1"></script>
+    <script src="/js/mobile.js?v=20260604"></script>
 </body>
 </html>

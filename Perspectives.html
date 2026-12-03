@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="Logo-1-removebg-preview.png">
+    <link rel="icon" type="image/png" href="/Logo-1-removebg-preview.png">
     <title>Perspectives | The Angle Africa</title>
-    <link rel="icon" type="image/png" href="Logo-1-removebg-preview.png">
+    <link rel="icon" type="image/png" href="/Logo-1-removebg-preview.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -579,13 +579,56 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="css/responsive.css?v=20260604">
+    <link rel="stylesheet" href="/css/responsive.css?v=20260604">
+
+<style id="wp-category-grid">
+
+.articles-grid[data-admin-content] {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 32px;
+    align-items: stretch;
+}
+
+.articles-grid[data-admin-content] .article-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    grid-column: auto !important;
+    overflow: hidden;
+}
+
+.articles-grid[data-admin-content] .article-image {
+    width: 100%;
+    height: 240px;
+    background-size: cover;
+    background-position: center;
+}
+
+@media (max-width: 1024px) {
+    .articles-grid[data-admin-content] {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .articles-grid[data-admin-content] {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 20px;
+    }
+}
+
+</style>
+
+<link rel="stylesheet" href="/css/content-grids.css?v=1">
 </head>
 <body>
     <!-- Header -->
     <header>
         <div class="container header-container">
-            <div class="logo"><img src="Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
+            <div class="logo"><img src="/Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
             
             <nav id="main-nav">
                 <ul>
@@ -626,149 +669,6 @@
             <p class="section-subtitle">Dive deep into expert analysis, thought leadership, and critical perspectives on Africa's digital future, emerging technologies, and societal transformation.</p>
             
             <div class="articles-grid" data-admin-content="category-perspectives">
-                <!-- Article 1 -->
-                <a class="article-card" href="Perspectives/Infrastrature.html" aria-label="Read Africa's digital future: The battle for control over Internet infrastructure and data">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Perspectives</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Africa's digital future: The battle for control over Internet infrastructure and data</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Stanley Moloto</span>
-                            <span class="article-date">Nov 18, 2024</span>
-                        </div>
-                        <p class="article-excerpt">As Africa's internet connectivity expands, the continent stands on the threshold of immense digital potential. Internet infrastructure, driven by undersea cables and data centers, is reshaping economies.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-                
-                <!-- Article 2 -->
-                <a class="article-card" href="Perspectives/AI.html" aria-label="Read Treat your AI like a toddler">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1676299081847-824916de030a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Perspectives</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Treat your AI like a toddler</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Clint Payne</span>
-                            <span class="article-date">Sep 30, 2024</span>
-                        </div>
-                        <p class="article-excerpt">It's impossible not have had a conversation about Artificial Intelligence (AI). Whether it's a conversation about job prospects, what it means for the future, or how to use it effectively.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-                
-                <!-- Article 3 -->
-                <a class="article-card" href="Perspectives/Data.html" aria-label="Read AI is driving data centre growth in Africa">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Perspectives</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">AI is driving data centre growth in Africa</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Juanita Clark</span>
-                            <span class="article-date">Sep 2, 2024</span>
-                        </div>
-                        <p class="article-excerpt">The data centre industry in Africa is experiencing exponential growth, driven by advancements in artificial intelligence, cloud services, and various digital transformation initiatives.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-                
-                <!-- Article 4 -->
-                <a class="article-card" href="Perspectives/Market.html" aria-label="Read Africa's data centre market and digital transformation pathways">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1573164713712-03790a178651?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Perspectives</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Africa's data centre market and digital transformation pathways</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Chudi Okoye</span>
-                            <span class="article-date">Sep 2, 2024</span>
-                        </div>
-                        <p class="article-excerpt">Africa's data centre (DC) market and its evolving digital landscape present a dynamic picture of both immense potential and pressing challenges that require strategic navigation.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-                
-                <!-- Article 5 -->
-                <a class="article-card" href="Perspectives/growth.html" aria-label="Read Data centres are catalysts for accelerating Africa's digital growth">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Perspectives</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Data centres are catalysts for accelerating Africa's digital growth</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Chudi Okoye</span>
-                            <span class="article-date">Sep 2, 2024</span>
-                        </div>
-                        <p class="article-excerpt">Africa's digital transformation is progressing steadily, but there is significant room for growth, especially in the data centre (DC) market.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-                
-                <!-- Article 6 -->
-                <a class="article-card" href="Perspectives/Unlocking.html" aria-label="Read Unlocking Africa's digital potential: Addressing challenges and charting a path forward">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1531482615713-2afd69097998?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Perspectives</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Unlocking Africa's digital potential: Addressing challenges and charting a path forward</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Chudi Okoye</span>
-                            <span class="article-date">Sep 2, 2024</span>
-                        </div>
-                        <p class="article-excerpt">As Africa embraces the digital age, the growth of data centres (DCs) stands at the forefront of technological advancement. These infrastructure hubs are crucial for supporting digital services.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-
-                <!-- Article 7 -->
-                <a class="article-card" href="Perspectives/agenda.html" aria-label="Read Whose agenda is being served by the dynamics surrounding AI African data extraction?">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Perspectives</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Whose agenda is being served by the dynamics surrounding AI African data extraction?</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Stanley Moloto</span>
-                            <span class="article-date">Apr 23, 2024</span>
-                        </div>
-                        <p class="article-excerpt">The more AI disappears into invisibility, the further it entangles us in its underlying machinations, alongside the corporate and political interests that govern its development.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-
-                <!-- Article 8 -->
-                <a class="article-card" href="Perspectives/money.html" aria-label="Read Is mobile money the answer to financial inclusion in Sub-Saharan Africa?">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1559526324-4b87b5e36e44?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Perspectives</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Is mobile money the answer to financial inclusion in Sub-Saharan Africa?</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Stanley Moloto</span>
-                            <span class="article-date">Feb 19, 2024</span>
-                        </div>
-                        <p class="article-excerpt">The increased adoption of the latest digital technologies in developing countries has heightened speculation and optimism concerning bridging the gap in financial inclusion.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
-
-                <!-- Article 9 -->
-                <a class="article-card" href="Perspectives/Role.html" aria-label="Read Digital pervasiveness and divisiveness: The role of African governments">
-                    <div class="article-image" style="background-image: url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');">
-                        <div class="article-category">Perspectives</div>
-                    </div>
-                    <div class="article-content">
-                        <h3 class="article-title">Digital pervasiveness and divisiveness: The role of African governments</h3>
-                        <div class="article-meta">
-                            <span class="article-author">Iman Bashir</span>
-                            <span class="article-date">Feb 19, 2024</span>
-                        </div>
-                        <p class="article-excerpt">A vision for a digital African future In 2021, the African Digital Futures Project, an initiative and practice arm of the Centre for Creative Arts examined digital transformation challenges.</p>
-                        <span class="read-more">Read More →</span>
-                    </div>
-                </a>
             </div>
         </div>
     </section>
@@ -820,7 +720,7 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-column">
-                    <h3><img src="assets/brand/angle_logo.png" alt="The Angle Africa" class="footer-logo"></h3>
+                    <h3><img src="/assets/brand/angle_logo.png" alt="The Angle Africa" class="footer-logo"></h3>
                     <p style="color: #cccccc; margin-bottom: 20px;">Delivering accurate, timely, and impactful news from Africa and around the world. Our mission is to inform, educate, and inspire.</p>
                   
                 </div>
@@ -915,7 +815,8 @@
             });
         });
     </script>
-    <script src="js/admin-content.js?v=20261103post-api-v2"></script>
-    <script src="js/mobile.js?v=20260604"></script>
+    <script src="js/wordpress-adapter.js?v=wp-final-cleanup-1"></script>
+    <script src="js/admin-content.js?v=wp-final-cleanup-1"></script>
+    <script src="/js/mobile.js?v=20260604"></script>
 </body>
 </html>

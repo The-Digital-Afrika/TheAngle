@@ -1,28 +1,5 @@
 (function () {
-  const STORAGE_KEY = 'angleAdminPosts';
-  const DELETED_KEY = 'angleAdminDeletedPosts';
-  const TAGS_KEY = 'angleAdminTags';
-  const HOMEPAGE_KEY = 'angleHomepageSettings';
-  const POSTS_API = '/api/posts';
-  const TAGS_API = '/api/tags';
-  const HOMEPAGE_API = '/api/homepage';
-  const POSTS_JSON = 'data/admin-posts.json';
-  const TAGS_JSON = 'data/admin-tags.json';
-  const HOMEPAGE_JSON = 'data/homepage-settings.json';
   const AUTHOR_PLACEHOLDER = 'assets/svg/author-placeholder.svg';
-
-  const homepageDefaults = {
-    heroCategory: 'Elections',
-    heroKicker: 'Featured Analysis',
-    heroTitle: 'Are African elections manipulated by foreign disinformation campaigns?',
-    heroAuthor: 'Tom Mboya',
-    heroDate: 'Apr 17, 2024',
-    heroExcerpt: '2024 is touted as the biggest election year in history. More than 80 national elections are scheduled to take place, affecting the lives of billions of people globally.',
-    heroUrl: 'Elections/African.html',
-    featuredTitle: 'Articles',
-    podcastTitle: 'Podcast',
-    podcastSubtitle: 'Watch recent podcast videos featuring conversations with African builders, creators, and technology leaders.'
-  };
 
   function escapeHtml(value) {
     return String(value || '').replace(/[&<>"']/g, function (char) {
@@ -36,152 +13,21 @@
     });
   }
 
-  function readLocalPosts() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    } catch (error) {
-      return [];
-    }
-  }
-
-  function saveLocalPosts(posts) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
-  }
-
-  function readLocal(key, fallback) {
-    try {
-      const value = JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback));
-      return value == null ? fallback : value;
-    } catch (error) {
-      return fallback;
-    }
-  }
-
-  function readDeletedIds() {
-    try {
-      return JSON.parse(localStorage.getItem(DELETED_KEY) || '[]');
-    } catch (error) {
-      return [];
-    }
-  }
-
-  function filterDeletedPosts(posts) {
-    const deletedIds = new Set(readDeletedIds());
-    return (posts || []).filter(function (post) {
-      return post && post.id && !deletedIds.has(post.id);
-    });
-  }
-
-  function mergePosts(primaryPosts, secondaryPosts) {
-    const postsById = new Map();
-    const deletedIds = new Set(readDeletedIds());
-
-    (secondaryPosts || []).concat(primaryPosts || []).forEach(function (post) {
-      if (!post || !post.id) return;
-      if (deletedIds.has(post.id)) return;
-      const existing = postsById.get(post.id);
-      const postTime = new Date(post.updatedAt || post.createdAt || 0).getTime();
-      const existingTime = existing ? new Date(existing.updatedAt || existing.createdAt || 0).getTime() : -1;
-
-      if (!existing || postTime >= existingTime) {
-        postsById.set(post.id, post);
-      }
-    });
-
-    return Array.from(postsById.values());
-  }
-
-  async function readPosts() {
-    try {
-      const response = await fetch(`${POSTS_API}?view=public`, { cache: 'no-store' });
-      if (!response.ok) throw new Error('Posts API unavailable.');
-      const posts = await response.json();
-      if (!Array.isArray(posts)) throw new Error('Invalid posts payload.');
-      const serverPosts = filterDeletedPosts(posts);
-      saveLocalPosts(serverPosts);
-      return serverPosts;
-    } catch (error) {
-      try {
-        const response = await fetch(POSTS_JSON, { cache: 'no-store' });
-        if (!response.ok) throw new Error('Posts JSON unavailable.');
-        const posts = await response.json();
-        if (!Array.isArray(posts)) throw new Error('Invalid posts JSON payload.');
-        const jsonPosts = filterDeletedPosts(posts);
-        saveLocalPosts(jsonPosts);
-        return jsonPosts;
-      } catch (jsonError) {
-        return filterDeletedPosts(readLocalPosts());
-      }
-    }
-  }
-
   async function readPost(idOrSlug) {
-    try {
-      const response = await fetch(`${POSTS_API}/${encodeURIComponent(idOrSlug)}`, { cache: 'no-store' });
-      if (!response.ok) throw new Error('Post API unavailable.');
-      return await response.json();
-    } catch (error) {
-      let posts = [];
-      try {
-        const response = await fetch(POSTS_JSON, { cache: 'no-store' });
-        if (response.ok) posts = await response.json();
-      } catch (jsonError) {
-        posts = readLocalPosts();
-      }
-      const slug = slugify(idOrSlug);
-      return posts.find(function (post) {
-        return post.id === idOrSlug || postSlug(post) === slug;
-      }) || null;
+    if (!window.AngleWordPress) {
+      throw new Error('WordPress adapter is not loaded.');
     }
-  }
 
-  async function fetchJson(apiUrl, jsonUrl, fallback) {
-    try {
-      const response = await fetch(apiUrl, { cache: 'no-store' });
-      if (!response.ok) throw new Error('API unavailable.');
-      return await response.json();
-    } catch (error) {
-      try {
-        const response = await fetch(jsonUrl, { cache: 'no-store' });
-        if (!response.ok) throw new Error('JSON unavailable.');
-        return await response.json();
-      } catch (jsonError) {
-        return fallback;
-      }
-    }
-  }
-
-  async function readTags() {
-    const localTags = readLocal(TAGS_KEY, []);
-    const tags = await fetchJson(TAGS_API, TAGS_JSON, localTags);
-    return Array.isArray(tags) ? tags : localTags;
-  }
-
-  async function readHomepage() {
-    const localHomepage = readLocal(HOMEPAGE_KEY, {});
-    const homepage = await fetchJson(HOMEPAGE_API, HOMEPAGE_JSON, localHomepage);
-    return Object.assign({}, homepageDefaults, localHomepage || {}, homepage || {});
-  }
-
-  async function publishedPosts() {
-    const posts = await readPosts();
-
-    return posts
-      .filter(function (post) {
-        return post && post.status === 'published';
-      })
-      .sort(function (a, b) {
-        return new Date(b.publishedAt || b.updatedAt || b.createdAt || b.publishDate || 0) - new Date(a.publishedAt || a.updatedAt || a.createdAt || a.publishDate || 0);
-      });
+    return await window.AngleWordPress.getPost(idOrSlug);
   }
 
   function fallbackImage(category) {
     const images = {
-      Elections: 'assets/svg/elections-placeholder.svg',
-      Perspectives: 'assets/svg/perspectives-placeholder.svg',
+      Elections: '/assets/articles/e-voting-wireframes.jpeg',
+      Perspectives: '/assets/hero/articles.png',
       Podcast: 'assets/svg/podcast-placeholder.svg',
-      Policy: 'assets/svg/policy-placeholder.svg',
-      Articles: 'assets/svg/article-placeholder.svg'
+      Policy: '/assets/articles/economic-policies-candidates.jpeg',
+      Articles: '/assets/hero/articles.png'
     };
 
     return images[category] || images.Articles;
@@ -189,10 +35,6 @@
 
   function postImage(post) {
     if (post && post.image) return post.image;
-    if (post && post.hasImage && post.id) {
-      const version = encodeURIComponent(post.updatedAt || post.createdAt || '1');
-      return `${POSTS_API}/${encodeURIComponent(post.id)}/image?v=${version}`;
-    }
     return fallbackImage(post && post.category);
   }
 
@@ -220,11 +62,93 @@
   }
 
   function articleDetailHref(post) {
-    if (post && post.slug) return `Article.html?slug=${encodeURIComponent(post.slug)}`;
-    return `Article.html?id=${encodeURIComponent(post.id)}`;
+    const section = postSection(post || {});
+
+    if (section === 'podcast') {
+      return 'Podcast.html?tab=podcast';
+    }
+
+    if (section === 'shorts') {
+      return 'Podcast.html?tab=short';
+    }
+
+    const route = sectionDetails(section);
+
+    if (post && post.slug) {
+      return route.detail + '?slug=' + encodeURIComponent(post.slug);
+    }
+
+    return route.detail + '?id=' + encodeURIComponent(post.id);
+  }
+
+  function postSection(post) {
+    const categories = (
+      post.categories || [post.category]
+    ).map(name => String(name || '').toLowerCase().trim());
+
+    if (post.mediaType === 'short' ||
+        categories.some(name => ['short', 'shorts'].includes(name))) {
+      return 'shorts';
+    }
+
+    if (post.mediaType === 'podcast' ||
+        categories.some(name => ['podcast', 'podcasts'].includes(name))) {
+      return 'podcast';
+    }
+
+    if (categories.includes('elections')) return 'elections';
+    if (categories.includes('perspectives')) return 'perspectives';
+    if (categories.includes('policy')) return 'policy';
+
+    if ((post.categoryIds || []).map(Number).includes(5) ||
+        categories.includes('article') ||
+        categories.includes('create article') ||
+        categories.includes('articles')) return 'articles';
+
+    return 'other';
+  }
+
+  function sectionDetails(section) {
+    const sections = {
+      elections: {
+        page: 'Elections.html',
+        detail: 'ElectionArticle.html',
+        label: 'Elections'
+      },
+      perspectives: {
+        page: 'Perspectives.html',
+        detail: 'PerspectiveArticle.html',
+        label: 'Perspectives'
+      },
+      articles: {
+        page: 'Articles.html',
+        detail: 'Article.html',
+        label: 'Articles'
+      }
+    };
+
+    return sections[section] || sections.articles;
   }
 
   function postHref(post) {
+    if (post && post.source === 'wordpress') {
+      const section = postSection(post);
+
+      if (section === 'podcast') {
+        return 'Podcast.html?tab=podcast';
+      }
+
+      if (section === 'shorts') {
+        return 'Podcast.html?tab=short';
+      }
+
+      const route = sectionDetails(section);
+
+      return route.detail + (post.slug
+        ? '?slug=' + encodeURIComponent(post.slug)
+        : '?id=' + encodeURIComponent(post.id));
+    }
+
     if (post.pdfData && !post.hasPdf) return post.pdfData;
     if (post.hasPdf) return articleDetailHref(post);
     if (isExternalUrl(post.url) && !hasYoutubeUrl(post.url)) return post.url;
@@ -413,25 +337,46 @@
   }
 
   function authorCardHtml(post) {
-    if (!post.authorBio && !post.authorTitle && !post.authorEmail && !post.authorPicture) return '';
-    const picture = post.authorPicture || AUTHOR_PLACEHOLDER;
+    const authors = Array.isArray(post.authors) && post.authors.length
+      ? post.authors
+      : [{
+          name: post.author || 'The Angle Africa',
+          jobTitle: post.authorTitle || '',
+          bio: post.authorBio || ''
+        }];
+
+    const profiles = authors.filter(author => author.name);
+
+    if (!profiles.length) return '';
 
     return `
-      <section class="author-card" aria-label="Author bio">
-        <div class="author-card-inner">
-          <img class="author-picture" src="${escapeHtml(picture)}" alt="">
-          <div>
-            <h2>${escapeHtml(post.author || 'The Angle')}</h2>
-            ${post.authorEmail ? `<div class="author-title">${escapeHtml(post.authorEmail)}</div>` : ''}
-            ${post.authorTitle ? `<div class="author-title">${escapeHtml(post.authorTitle)}</div>` : ''}
-            ${post.authorBio ? `<p class="author-bio">${escapeHtml(post.authorBio)}</p>` : ''}
-          </div>
+      <section class="author-card" aria-label="Author information">
+        <div style="display:flex;flex-direction:column;gap:24px;">
+          ${profiles.map((author, index) => `
+            <div style="${index > 0
+              ? 'border-top:1px solid #e5e5e5;padding-top:24px;'
+              : ''}">
+              <h2>${escapeHtml(author.name)}</h2>
+              ${author.jobTitle
+                ? `<div class="author-title">${escapeHtml(author.jobTitle)}</div>`
+                : ''}
+              ${author.bio
+                ? `<p class="author-bio">${escapeHtml(author.bio)}</p>`
+                : ''}
+            </div>
+          `).join('')}
         </div>
       </section>
     `;
   }
 
   function postTagIds(post) {
+    if (post && post.source === 'wordpress') {
+      return Array.isArray(post.tagIds)
+        ? post.tagIds.map(String)
+        : [];
+    }
+
     const rawTags = Array.isArray(post && post.tags) ? post.tags : [];
     return rawTags.map(function (tag) {
       if (typeof tag === 'string') return tag;
@@ -500,43 +445,31 @@
   }
 
   function relatedArticlesHtml(post, posts) {
-    const fallbackRelated = [
-      {
-        href: 'Elections/E-Voting.html',
-        title: 'E-voting versus paper ballots: The technology debate',
-        category: 'Elections',
-        date: 'May 19, 2024',
-        excerpt: 'Examining the pros and cons of electronic voting systems compared to traditional paper ballots in African contexts.',
-        image: 'assets/svg/elections-placeholder.svg'
-      },
-      {
-        href: 'Perspectives/Unlocking.html',
-        title: "Unlocking Africa's digital potential",
-        category: 'Technology',
-        date: 'September 2, 2024',
-        excerpt: 'Addressing challenges and charting a path forward for digital transformation across the continent.',
-        image: 'https://images.unsplash.com/photo-1498049860654-af1a5c566876?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
-      },
-      {
-        href: 'Elections/Politicians.html',
-        title: 'Building trust in electoral systems',
-        category: 'Governance',
-        date: 'August 15, 2024',
-        excerpt: 'How transparency and accountability can restore confidence in democratic processes across Africa.',
-        image: 'assets/svg/elections-placeholder.svg'
-      }
-    ];
-    const adminRelated = (posts || [])
-      .filter(function (item) {
-        return item.id !== post.id;
-      })
-      .slice(0, 3);
-    const related = adminRelated.concat(fallbackRelated).slice(0, 3);
+    const section = postSection(post);
+
+    if (!['articles', 'elections', 'perspectives'].includes(section)) {
+      return '';
+    }
+
+    const related = posts.filter(function (item) {
+      return item.id !== post.id &&
+        item.status === 'published' &&
+        item.mediaType === 'article' &&
+        postSection(item) === section;
+    }).slice(0, 3);
+
+    if (!related.length) return '';
+
+    const heading = section === 'articles'
+      ? 'Related Articles'
+      : section === 'elections'
+        ? 'Related Elections Stories'
+        : 'Related Perspectives';
 
     return `
       <section class="related-section">
         <div class="container">
-          <h2 class="section-title">Related Articles</h2>
+          <h2 class="section-title">${heading}</h2>
           <div class="related-grid">
             ${related.map(relatedCardHtml).join('')}
           </div>
@@ -625,53 +558,93 @@
 
   function setArticleSeo(post, image) {
     const title = post.metaTitle || post.title || 'Article';
-    const description = truncate(post.metaDescription || post.excerpt || post.content || '', 160);
-    const url = absoluteUrl(articleDetailHref(post));
-    const imageUrl = absoluteUrl(image);
-    const publishedDate = post.publishDate || post.createdAt || post.updatedAt || '';
 
-    document.title = `${title} | The Angle Africa`;
+    const description = post.metaDescription ||
+      post.excerpt || '';
+
+    const url = new URL(
+      articleDetailHref(post),
+      'https://theangle.co.za/'
+    ).href;
+
+    const imageUrl = image ? absoluteUrl(image) : '';
+
+    const socialTitle = post.socialTitle || title;
+    const socialDescription = post.socialDescription || description;
+
+    const socialImage = post.socialImage
+      ? absoluteUrl(post.socialImage)
+      : imageUrl;
+
+    const publishedDate = post.publishDate ||
+      post.publishedAt || '';
+
+    const authors = Array.isArray(post.authors) && post.authors.length
+      ? post.authors
+      : [{ name: post.author || 'The Angle Africa' }];
+
+    document.title = title + ' | The Angle Africa';
+
     setMetaName('description', description);
-    upsertHeadElement('link[rel="canonical"]', 'link', { rel: 'canonical', href: url });
+
+    const isStaging = window.location.pathname.startsWith('/');
+
+    const robots = post.seoRobots || {};
+
+    setMetaName('robots', isStaging
+      ? 'noindex, nofollow'
+      : [
+          robots.index || 'index',
+          robots.follow || 'follow'
+        ].join(', ')
+    );
+
+    upsertHeadElement('link[rel="canonical"]', 'link', {
+      rel: 'canonical',
+      href: url
+    });
 
     setMetaProperty('og:type', 'article');
-    setMetaProperty('og:title', title);
-    setMetaProperty('og:description', description);
+    setMetaProperty('og:title', socialTitle);
+    setMetaProperty('og:description', socialDescription);
     setMetaProperty('og:url', url);
-    setMetaProperty('og:image', imageUrl);
+    setMetaProperty('og:image', socialImage);
     setMetaProperty('og:site_name', 'The Angle Africa');
 
     setMetaName('twitter:card', 'summary_large_image');
-    setMetaName('twitter:title', title);
-    setMetaName('twitter:description', description);
-    setMetaName('twitter:image', imageUrl);
+    setMetaName('twitter:title', socialTitle);
+    setMetaName('twitter:description', socialDescription);
+    setMetaName('twitter:image', socialImage);
 
-    upsertHeadElement('script[data-admin-schema="article"]', 'script', {
-      type: 'application/ld+json',
-      'data-admin-schema': 'article'
-    }, JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': post.category === 'Podcast' ? 'Article' : 'NewsArticle',
-      headline: post.title || title,
-      description: description,
-      image: [imageUrl],
-      datePublished: publishedDate,
-      dateModified: post.updatedAt || publishedDate,
-      author: {
-        '@type': 'Person',
-        name: post.author || 'The Angle Africa',
-        email: post.authorEmail || undefined,
-        image: post.authorPicture ? absoluteUrl(post.authorPicture) : undefined
+    upsertHeadElement(
+      'script[data-admin-schema="article"]',
+      'script',
+      {
+        type: 'application/ld+json',
+        'data-admin-schema': 'article'
       },
-      publisher: {
-        '@type': 'Organization',
-        name: 'The Angle Africa'
-      },
-      mainEntityOfPage: {
-        '@type': 'WebPage',
-        '@id': url
-      }
-    }));
+      JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'NewsArticle',
+        headline: post.title || title,
+        description: description,
+        image: imageUrl ? [imageUrl] : undefined,
+        datePublished: publishedDate || undefined,
+        dateModified: post.updatedAt || publishedDate || undefined,
+        author: authors.map(author => ({
+          '@type': 'Person',
+          name: author.name
+        })),
+        publisher: {
+          '@type': 'Organization',
+          name: 'The Angle Africa'
+        },
+        mainEntityOfPage: {
+          '@type': 'WebPage',
+          '@id': url
+        }
+      })
+    );
   }
 
   async function renderArticleDetail() {
@@ -683,7 +656,86 @@
     const slug = slugify(params.get('slug'));
     const loadedPost = await readPost(id || slug);
     const post = loadedPost && loadedPost.status === 'published' ? loadedPost : null;
-    const relatedPosts = post ? await publishedPosts() : [];
+
+    let relatedPosts = [];
+
+    if (post) {
+      const section = postSection(post);
+
+      const categoryId = {
+        articles: 5,
+        elections: 11,
+        perspectives: 12
+      }[section];
+
+      if (categoryId) {
+        try {
+          let page = 1;
+          let totalPages = 1;
+
+          do {
+            const result =
+              await window.AngleWordPress.getCategoryPosts(
+                categoryId, page, 6, post.id
+              );
+
+            relatedPosts.push(
+              ...result.posts.filter(item =>
+                item.id !== post.id &&
+                item.mediaType === 'article' &&
+                postSection(item) === section
+              )
+            );
+
+            totalPages = result.totalPages;
+            page++;
+          } while (
+            relatedPosts.length < 3 &&
+            page <= totalPages
+          );
+
+          relatedPosts = relatedPosts.slice(0, 3);
+        } catch (error) {
+          console.warn('Related articles unavailable:', error);
+        }
+      }
+    }
+
+    const currentPage = window.location.pathname.split('/').pop();
+
+    const requestedSection =
+      currentPage === 'ElectionArticle.html' ? 'elections' :
+      currentPage === 'PerspectiveArticle.html' ? 'perspectives' :
+      'articles';
+
+    const section = post ? postSection(post) : requestedSection;
+    const route = sectionDetails(section);
+
+    if (post && ['podcast', 'shorts'].includes(section)) {
+      window.location.replace(postHref(post));
+      return true;
+    }
+
+    if (post && currentPage !== route.detail) {
+      window.location.replace(postHref(post));
+      return true;
+    }
+
+    document.querySelectorAll('nav a').forEach(function (link) {
+      const href = link.getAttribute('href') || '';
+      const page = href.split('?')[0].split('/').pop();
+
+      if (['Articles.html', 'Elections.html',
+           'Perspectives.html'].includes(page)) {
+        link.classList.toggle('active', page === route.page);
+
+        if (page === route.page) {
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      }
+    });
 
     if (!post) {
       detail.innerHTML = `
@@ -691,7 +743,7 @@
           <p class="article-kicker">Article unavailable</p>
           <h1>We could not find this published article.</h1>
           <p class="article-intro">It may have been unpublished or removed from the admin posts.</p>
-          <a class="article-back-link" href="Articles.html">Back to Articles</a>
+          <a class="article-back-link" href="${route.page}">Back to ${route.label}</a>
         </div>
       `;
       document.title = 'Article unavailable | The Angle Africa';
@@ -719,7 +771,7 @@
       </section>
       <section class="article-section">
         <div class="article-container">
-          <a class="back-button" href="Articles.html"><i class="fas fa-arrow-left"></i> Back to Articles</a>
+          <a class="back-button" href="${route.page}"><i class="fas fa-arrow-left"></i> Back to ${route.label}</a>
           <div class="hero-meta" style="justify-content: flex-start; color: var(--text-light); margin-bottom: 24px;">
             <div class="hero-author">
               <span><strong>${escapeHtml(post.author)}</strong></span>
@@ -729,12 +781,24 @@
               <span>${escapeHtml(post.date || '')}</span>
             </div>
           </div>
-          ${post.excerpt ? `<div class="article-intro">${escapeHtml(post.excerpt)}</div>` : ''}
+          ${post.source !== 'wordpress' && post.excerpt ? `<div class="article-intro">${escapeHtml(post.excerpt)}</div>` : ''}
           ${post.pdfData ? `<p><a href="${escapeHtml(post.pdfData)}" target="_blank" rel="noopener">Open attached PDF: ${escapeHtml(post.pdfName || 'PDF')}</a></p>` : ''}
           ${tagHtml(post)}
-          ${articleFigureHtml(post)}
+          ${post.source !== 'wordpress' ? articleFigureHtml(post) : ''}
           ${youtubeEmbedHtml(post)}
-          <div class="article-copy">${paragraphHtml(post.content || post.excerpt || '')}</div>
+          <div class="article-copy">${post.source === 'wordpress'
+            ? (window.DOMPurify
+                ? window.DOMPurify.sanitize(post.contentHtml || '', {
+                    USE_PROFILES: { html: true },
+                    FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'form'],
+                    FORBID_ATTR: ['style']
+                  })
+                : paragraphHtml(
+                    new DOMParser()
+                      .parseFromString(post.contentHtml || '', 'text/html')
+                      .body.textContent || ''
+                  ))
+            : paragraphHtml(post.content || post.excerpt || '')}</div>
           ${authorCardHtml(post)}
         </div>
       </section>
@@ -749,41 +813,32 @@
     if (element && value) element.textContent = value;
   }
 
-  function renderHomepageHeadlines(settings) {
-    if (!document.querySelector('[data-homepage-hero-title]')) return;
-    const homepage = Object.assign({}, homepageDefaults, settings || {});
-
-    setText('[data-homepage-hero-category]', homepage.heroCategory);
-    setText('[data-homepage-hero-kicker]', homepage.heroKicker);
-    setText('[data-homepage-hero-title]', homepage.heroTitle);
-    setText('[data-homepage-hero-author]', homepage.heroAuthor);
-    setText('[data-homepage-hero-date]', homepage.heroDate);
-    setText('[data-homepage-hero-excerpt]', homepage.heroExcerpt);
-    setText('[data-homepage-featured-title]', homepage.featuredTitle);
-    setText('[data-homepage-podcast-title]', homepage.podcastTitle);
-    setText('[data-homepage-podcast-subtitle]', homepage.podcastSubtitle);
-
-    const heroLink = document.querySelector('[data-homepage-hero-link]');
-    if (heroLink && homepage.heroUrl) heroLink.setAttribute('href', homepage.heroUrl);
-  }
-
   function renderMainStory(posts) {
     const heroTitle = document.querySelector('[data-homepage-hero-title]');
     if (!heroTitle) return;
 
-    const mainPost = (posts || []).find(function (post) {
-      return post.category === 'Main';
+    const eligible = (posts || []).filter(function (post) {
+      return post.source === 'wordpress' &&
+        post.status === 'published' &&
+        !['podcast', 'podcasts', 'shorts', 'short'].includes(
+          String(post.category || '').toLowerCase()
+        );
     });
+
+    const mainPost = eligible.find(function (post) {
+      return post.sticky === true;
+    }) || eligible[0];
     if (!mainPost) return;
 
     const image = mainPost.image || fallbackImage(mainPost.category);
     const heroImage = document.querySelector('[data-homepage-hero-image]');
     const heroLink = document.querySelector('[data-homepage-hero-link]');
 
-    setText('[data-homepage-hero-category]', mainPost.category || 'Main');
+    setText('[data-homepage-hero-category]', mainPost.category || 'Articles');
     setText('[data-homepage-hero-kicker]', mainPost.tagNames && mainPost.tagNames[0] ? mainPost.tagNames[0] : 'Featured Analysis');
     setText('[data-homepage-hero-title]', mainPost.title);
     setText('[data-homepage-hero-author]', mainPost.author || 'The Angle');
+    setText('[data-homepage-hero-date]', mainPost.date || '');
     setText('[data-homepage-hero-excerpt]', mainPost.excerpt || mainPost.content || '');
 
     if (heroImage && image) {
@@ -803,23 +858,59 @@
     }
   }
 
-  function renderPodcastPosts(posts) {
-    const podcastGrid = document.querySelector('[data-admin-content="podcasts"]');
-    if (!podcastGrid) return;
+  function renderHomepageSidebar(posts) {
+    const sidebar = document.querySelector('[data-homepage-sidebar]');
+    if (!sidebar) return;
 
-    const podcasts = posts.filter(function (post) {
-      return post.category === 'Podcast' && youtubeVideoId(postVideoUrl(post));
-    }).slice(0, 4);
+    const eligible = (posts || []).filter(function (post) {
+      return post.source === 'wordpress' &&
+        post.status === 'published' &&
+        !['podcast', 'podcasts', 'short', 'shorts'].includes(
+          String(post.category || '').toLowerCase()
+        );
+    });
 
-    if (podcasts.length) {
-      podcastGrid.innerHTML = podcasts.map(createPodcastVideoCard).join('');
-    }
+    const mainPost = eligible.find(function (post) {
+      return post.sticky === true;
+    }) || eligible[0];
+
+    const stories = eligible.filter(function (post) {
+      return !mainPost || post.id !== mainPost.id;
+    }).slice(0, 3);
+
+    sidebar.innerHTML = stories.map(function (post) {
+      return `
+        <div class="sidebar-item">
+          <div class="sidebar-category">${escapeHtml(post.category || 'Articles')}</div>
+          <h3 class="sidebar-title">${escapeHtml(post.title)}</h3>
+          <div class="sidebar-meta">${escapeHtml(post.author || 'The Angle')}</div>
+          <p style="margin-top:8px;color:var(--text-light);">${escapeHtml(post.excerpt || '')}</p>
+          <a href="${escapeHtml(postHref(post))}" class="read-more" style="display:inline-block;margin-top:10px;">Read →</a>
+        </div>
+      `;
+    }).join('');
   }
 
   function tagMatches(post, tag) {
     const tagIds = postTagIds(post);
     return tagIds.some(function (tagId) {
       return tagId === tag.id || tagId === tag.slug || tagId === tag.name;
+    });
+  }
+
+  function renderWordPressRibbon(tags) {
+    const track = document.querySelector('.ribbon-track');
+    if (!track) return;
+
+    track.replaceChildren();
+
+    const activeTags = tags.filter(tag => tag.count > 0);
+
+    activeTags.concat(activeTags).forEach(function (tag) {
+      const link = document.createElement('a');
+      link.href = '#tag-' + encodeURIComponent(tag.slug);
+      link.textContent = tag.name;
+      track.appendChild(link);
     });
   }
 
@@ -851,50 +942,434 @@
     target.innerHTML = sections;
   }
 
+  function isRegularArticle(post) {
+    const ids = (post.categoryIds || []).map(Number);
+
+    const categories = (post.categories || [post.category])
+      .map(name => String(name || '').toLowerCase().trim());
+
+    const excluded = [
+      'elections', 'perspectives', 'policy',
+      'podcast', 'podcasts', 'short', 'shorts'
+    ];
+
+    return post.source === 'wordpress' &&
+      post.status === 'published' &&
+      post.mediaType === 'article' &&
+      ids.includes(5) &&
+      !ids.some(id => [9, 10, 11, 12, 13].includes(id)) &&
+      !categories.some(name => excluded.includes(name));
+  }
+
+  async function renderPaginatedListing(
+    grid,
+    categoryId,
+    section
+  ) {
+    const perPage = 12;
+
+    let page = 1;
+    let totalPages = 1;
+    let loading = false;
+
+    const displayed = new Set();
+
+    const controls = document.createElement('div');
+    controls.style.cssText =
+      'text-align:center;margin:32px 0;';
+
+    const button = document.createElement('button');
+
+    button.type = 'button';
+    button.textContent = 'Load More';
+    button.hidden = true;
+
+    button.style.cssText = `
+      background:#762b2b;
+      color:#fff;
+      border:0;
+      border-radius:30px;
+      padding:14px 32px;
+      font-size:15px;
+      font-weight:600;
+      cursor:pointer;
+    `;
+
+    const status = document.createElement('p');
+    status.setAttribute('role', 'status');
+
+    controls.append(button, status);
+    grid.after(controls);
+
+    grid.replaceChildren();
+
+    async function loadPage() {
+      if (loading) return;
+
+      loading = true;
+      button.disabled = true;
+      button.textContent = 'Loading...';
+      status.textContent = 'Loading articles...';
+
+      try {
+        do {
+          const result =
+            await window.AngleWordPress.getCategoryPosts(
+              categoryId,
+              page,
+              perPage
+            );
+
+          totalPages = result.totalPages;
+
+          const posts = result.posts.filter(post => {
+            if (displayed.has(post.id)) return false;
+
+            if (section === 'articles') {
+              return isRegularArticle(post);
+            }
+
+            return post.mediaType === 'article' &&
+              postSection(post) === section;
+          });
+
+          posts.forEach(post => displayed.add(post.id));
+
+          grid.insertAdjacentHTML(
+            'beforeend',
+            posts.map(createArticleCard).join('')
+          );
+
+          page++;
+
+          if (posts.length) break;
+
+        } while (page <= totalPages);
+
+        status.textContent = displayed.size
+          ? ''
+          : 'No published articles in this category yet.';
+
+        button.hidden = page > totalPages;
+
+      } catch (error) {
+        console.error('Article loading failed:', error);
+
+        status.textContent =
+          'Unable to load articles. Please try again.';
+
+        button.hidden = false;
+
+      } finally {
+        loading = false;
+        button.disabled = false;
+        button.textContent = 'Load More';
+      }
+    }
+
+    button.addEventListener('click', loadPage);
+
+    await loadPage();
+  }
+
+  async function renderWordPressHomepage() {
+    const wp = window.AngleWordPress;
+
+    function isEligibleStory(post) {
+      return post.source === 'wordpress' &&
+        post.status === 'published' &&
+        post.mediaType === 'article' &&
+        ['articles', 'elections', 'perspectives']
+          .includes(postSection(post));
+    }
+
+    function fillSection(selector, posts, renderer, message) {
+      const grid = document.querySelector(selector);
+
+      if (!grid) return;
+
+      grid.innerHTML = posts.length
+        ? posts.map(renderer).join('')
+        : '<p role="status">' + escapeHtml(message) + '</p>';
+    }
+
+    async function retrieve(options, filter, limit) {
+      const posts = [];
+      let page = 1;
+      let totalPages = 1;
+
+      do {
+        const result = await wp.getFilteredPosts({
+          ...options,
+          page
+        });
+
+        posts.push(...result.posts.filter(filter));
+        totalPages = result.totalPages;
+        page++;
+
+      } while (
+        posts.length < limit &&
+        page <= totalPages
+      );
+
+      return posts.slice(0, limit);
+    }
+
+    async function loadHero() {
+      const options = {
+        categories: [5, 11, 12],
+        excludeCategories: [9, 10],
+        limit: 4
+      };
+
+      const [sticky, recent] = await Promise.all([
+        retrieve(
+          {...options, sticky: true},
+          isEligibleStory,
+          1
+        ),
+        retrieve(options, isEligibleStory, 4)
+      ]);
+
+      const stories = Array.from(
+        new Map(
+          [...sticky, ...recent].map(post => [post.id, post])
+        ).values()
+      );
+
+      if (stories.length) {
+        renderMainStory(stories);
+        renderHomepageSidebar(stories);
+        document.body.classList.add('wp-hero-ready');
+      } else {
+        setText(
+          '[data-homepage-hero-title]',
+          'No published stories yet.'
+        );
+
+        setText(
+          '[data-homepage-sidebar]',
+          'No additional stories yet.'
+        );
+      }
+    }
+
+    async function loadFeatured() {
+      const posts = await retrieve({
+        categories: [5],
+        excludeCategories: [9, 10, 11, 12, 13],
+        limit: 6
+      }, isRegularArticle, 6);
+
+      fillSection(
+        '[data-admin-content="featured"]',
+        posts,
+        createStoryCard,
+        'No published articles yet.'
+      );
+    }
+
+    async function loadElections() {
+      const posts = await retrieve({
+        categories: [11],
+        excludeCategories: [9, 10],
+        limit: 3
+      }, post => postSection(post) === 'elections', 3);
+
+      fillSection(
+        '[data-admin-content="homepage-elections"]',
+        posts,
+        createStoryCard,
+        'No published election stories yet.'
+      );
+    }
+
+    async function loadPerspectives() {
+      const posts = await retrieve({
+        categories: [12],
+        excludeCategories: [9, 10, 11],
+        limit: 4
+      }, post => postSection(post) === 'perspectives', 4);
+
+      const grid = document.querySelector(
+        '[data-admin-content="homepage-perspectives"]'
+      );
+
+      if (!grid) return;
+
+      grid.replaceChildren();
+
+      if (!posts.length) {
+        grid.textContent = 'No published perspectives yet.';
+        return;
+      }
+
+      posts.forEach(post => {
+        const item = document.createElement('a');
+
+        item.className = 'perspective-item';
+        item.href = postHref(post);
+        item.style.textDecoration = 'none';
+        item.style.color = 'inherit';
+
+        const image = document.createElement('div');
+        image.className = 'perspective-image';
+
+        image.style.backgroundImage =
+          'url(' + JSON.stringify(postImage(post)) + ')';
+
+        const content = document.createElement('div');
+        content.className = 'perspective-content';
+
+        const title = document.createElement('h3');
+        title.className = 'perspective-title';
+        title.textContent = post.title;
+
+        const author = document.createElement('div');
+        author.className = 'perspective-meta';
+        author.textContent = post.author || 'The Angle';
+
+        content.append(title, author);
+        item.append(image, content);
+        grid.appendChild(item);
+      });
+    }
+
+    async function loadPodcasts() {
+      const posts = await retrieve({
+        categories: [9],
+        limit: 4
+      }, post =>
+        post.mediaType === 'podcast' &&
+        youtubeVideoId(postVideoUrl(post)),
+        4
+      );
+
+      fillSection(
+        '[data-admin-content="podcasts"]',
+        posts,
+        createPodcastVideoCard,
+        'No published podcasts yet.'
+      );
+    }
+
+    async function loadTags() {
+      const tags = (await wp.getTags())
+        .filter(tag => tag.count > 0);
+
+      renderWordPressRibbon(tags);
+
+      const posts = [];
+
+      for (const tag of tags) {
+        const tagged = await retrieve({
+          tags: [tag.id],
+          limit: 3
+        }, () => true, 3);
+
+        posts.push(...tagged);
+      }
+
+      renderTagSections(
+        Array.from(
+          new Map(posts.map(post => [post.id, post])).values()
+        ),
+        tags
+      );
+    }
+
+    async function safeLoad(name, selector, task) {
+      try {
+        await task();
+      } catch (error) {
+        console.error(name + ' loading failed:', error);
+
+        const target = document.querySelector(selector);
+
+        if (target) {
+          target.textContent =
+            'Unable to load content. Please refresh.';
+        }
+      }
+    }
+
+    await Promise.all([
+      safeLoad(
+        'Main story',
+        '[data-homepage-hero-title]',
+        loadHero
+      ),
+      safeLoad(
+        'Featured articles',
+        '[data-admin-content="featured"]',
+        loadFeatured
+      ),
+      safeLoad(
+        'Elections',
+        '[data-admin-content="homepage-elections"]',
+        loadElections
+      ),
+      safeLoad(
+        'Perspectives',
+        '[data-admin-content="homepage-perspectives"]',
+        loadPerspectives
+      ),
+      safeLoad(
+        'Podcasts',
+        '[data-admin-content="podcasts"]',
+        loadPodcasts
+      ),
+      safeLoad(
+        'Tags',
+        '[data-admin-content="tag-sections"]',
+        loadTags
+      )
+    ]);
+
+    console.log('WordPress homepage loading completed.');
+  }
+
   async function render() {
     if (await renderArticleDetail()) return;
 
-    const posts = await publishedPosts();
-    const homepage = await readHomepage();
-    const tags = await readTags();
-    renderHomepageHeadlines(homepage);
-    if (!posts.length) return;
-    renderMainStory(posts);
+    if (document.querySelector('[data-homepage-hero-title]')) {
+      await renderWordPressHomepage();
+      return;
+    }
 
-    const featuredGrid = document.querySelector('[data-admin-content="featured"]');
-    if (featuredGrid) {
-      const latestArticles = posts.filter(function (post) {
-        const title = String(post.title || '');
-        return post.category !== 'Podcast' &&
-          post.category !== 'Main' &&
-          !/API Village|Africa Talking/i.test(title);
-      }).slice(0, 6);
+    const listings = [
+      {
+        selector: '[data-admin-content="articles"]',
+        categoryId: 5,
+        section: 'articles'
+      },
+      {
+        selector: '[data-admin-content="category-elections"]',
+        categoryId: 11,
+        section: 'elections'
+      },
+      {
+        selector: '[data-admin-content="category-perspectives"]',
+        categoryId: 12,
+        section: 'perspectives'
+      }
+    ];
 
-      if (latestArticles.length >= 6) {
-        featuredGrid.innerHTML = latestArticles.map(createStoryCard).join('');
+    for (const listing of listings) {
+      const grid = document.querySelector(listing.selector);
+
+      if (grid) {
+        await renderPaginatedListing(
+          grid,
+          listing.categoryId,
+          listing.section
+        );
+
+        return;
       }
     }
 
-    const articleGrid = document.querySelector('[data-admin-content="articles"]');
-    if (articleGrid) {
-      articleGrid.insertAdjacentHTML('afterbegin', posts.map(createArticleCard).join(''));
-    }
-
-    ['Elections', 'Perspectives'].forEach(function (category) {
-      const categoryGrid = document.querySelector(`[data-admin-content="category-${category.toLowerCase()}"]`);
-      if (!categoryGrid) return;
-
-      const categoryPosts = posts.filter(function (post) {
-        return post.category === category;
-      });
-
-      if (categoryPosts.length) {
-        categoryGrid.insertAdjacentHTML('afterbegin', categoryPosts.map(createArticleCard).join(''));
-      }
-    });
-
-    renderPodcastPosts(posts);
-    renderTagSections(posts, tags);
   }
 
   document.addEventListener('DOMContentLoaded', render);

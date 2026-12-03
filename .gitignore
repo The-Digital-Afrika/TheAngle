@@ -3,5 +3,32 @@ npm-debug.log*
 server.out.log
 server.err.log
 .env
+.env.*
+!.env.example
 .DS_Store
 Thumbs.db
+
+# Local credentials and private keys
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+credentials.*.json
+secrets.json
+secrets.*.json
+
+# Local databases, exports and backups
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.dump
+*.bak
+*.backup
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+private-exports/
+backups/

@@ -1,102 +1,17 @@
-# The Angle 
+# The Angle
 
-The Angle is a static editorial website with a small Node.js local server for admin content editing.
+The public site reads published content from WordPress at `https://cms.theangle.co.za`. Editors publish through the WordPress administration dashboard. WordPress is the only publishing system.
 
-The public pages are plain HTML, CSS, and JavaScript. The admin dashboard writes article content to JSON files under `data/`, so the project can be hosted as a static website while still allowing local content updates.
+## Local read-only preview
 
-## Quick Start
-
-Requirements:
-
-- Node.js 18 or newer
-- Git
-
-Run the project from the project root:
+Requires Node.js 18 or newer and network access to the public WordPress REST API. From this repository run:
 
 ```powershell
-cd C:\Users\zamon\Downloads\The_Angle_
-npm.cmd start
+node scripts/preview.js
 ```
 
-Then open:
+Open http://127.0.0.1:8000/ and press Ctrl+C to stop. This preview serves selected public files only, binds to loopback and does not serve the legacy admin, data files or PHP source. It reads live **published** CMS content but does not edit it. CMS CORS configuration must allow the local origin. It redirects `/Admin.html` to the CMS administration path; the active production redirect destination still requires verification. It does not execute PHP or reproduce Nginx API responses, server-rendered SEO, or production caching. `npm start` starts the same preview.
 
-```text
-http://127.0.0.1:8000/Admin.html
-```
+## Architecture and deployment
 
-The public home page is available at:
-
-```text
-http://127.0.0.1:8000/
-```
-
-On Windows, use `npm.cmd start` if PowerShell blocks `npm start`.
-
-## Common Issues
-
-### Port 8000 Is Already In Use
-
-If you see `EADDRINUSE: address already in use 127.0.0.1:8000`, the site is already running or another app is using the port.
-
-Try opening:
-
-```text
-http://127.0.0.1:8000/Admin.html
-```
-
-To check which process owns the port:
-
-```powershell
-netstat -ano -p tcp | findstr :8000
-```
-
-### npm Cannot Find package.json
-
-Run npm from the project root:
-
-```powershell
-cd C:\Users\zamon\Downloads\The_Angle_
-```
-
-The project root is the folder that contains `package.json` and `server.js`.
-
-### Git Dubious Ownership Warning
-
-If Git says the folder has dubious ownership, mark this project folder as safe:
-
-```powershell
-git config --global --add safe.directory C:/Users/zamon/Downloads/The_Angle_
-```
-
-## Git Remote
-
-The current remote should be:
-
-```text
-https://github.com/The-Angle/TheAngle.git
-```
-
-Useful commands:
-
-```powershell
-git remote -v
-git status
-git add .
-git commit -m "Update project"
-git push
-```
-
-If GitHub already has commits that are not in your local folder, pull first:
-
-```powershell
-git pull origin main --allow-unrelated-histories --no-edit
-git push -u origin main
-```
-## Live Link
-
-https://theangle.co.za/ 
-
-## Documentation
-
-- [ARCHITECTURE.md](ARCHITECTURE.md) explains the technical structure.
-- [docs/CONTENT_WORKFLOW.md](docs/CONTENT_WORKFLOW.md) explains how content moves through the admin dashboard and JSON files.
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/CONTENT_WORKFLOW.md](docs/CONTENT_WORKFLOW.md). The repository source `server/article-seo-production.php` is deployed at `/opt/theangle-wordpress/article-seo-production.php`; its HTML templates are expected under `/var/www/theangle`. PHP must execute outside the public document root, never be served as source. This repository does not contain the verified active Nginx or WordPress configuration. Deployment, routing and permissions must be checked separately; no deployment is performed by this project.

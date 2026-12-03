@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Podcast | The Angle Africa</title>
-    <link rel="icon" type="image/png" href="Logo-1-removebg-preview.png">
+    <link rel="icon" type="image/png" href="/Logo-1-removebg-preview.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -863,13 +863,109 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="css/responsive.css?v=20260612">
+    <link rel="stylesheet" href="/css/responsive.css?v=20260612">
+
+<style id="wp-shorts-layout">
+
+/* Ensure inactive sections are genuinely hidden */
+.latest-episode[hidden],
+.media-section[hidden],
+.embedded-player[hidden] {
+    display: none !important;
+}
+
+/* Compact Shorts grid */
+[data-media-section="short"] .episodes-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+}
+
+/* Prevent individual Shorts from stretching */
+[data-media-section="short"] .episode-card {
+    width: 100%;
+    max-width: 280px;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+/* Portrait video thumbnails */
+[data-media-section="short"] .episode-image {
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 9 / 16;
+    background-size: contain !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-color: #171717;
+}
+
+/* Compact card information */
+[data-media-section="short"] .episode-content {
+    padding: 16px;
+}
+
+[data-media-section="short"] .episode-title {
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+[data-media-section="short"] .episode-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+}
+
+[data-media-section="short"] .episode-excerpt {
+    font-size: 13px;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+[data-media-section="short"] .listen-now {
+    font-size: 11px;
+    padding: 10px 16px;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+    [data-media-section="short"] .episodes-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    [data-media-section="short"] .episodes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    [data-media-section="short"] .episode-content {
+        padding: 12px;
+    }
+
+    [data-media-section="short"] .episode-title {
+        font-size: 15px;
+    }
+}
+
+</style>
+
+<link rel="stylesheet" href="/css/content-grids.css?v=1">
 </head>
 <body>
     <!-- Header -->
     <header>
         <div class="container header-container">
-            <div class="logo"><img src="Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
+            <div class="logo"><img src="/Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
             
             <nav id="main-nav">
                 <ul>
@@ -1092,7 +1188,7 @@
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-column">
-                    <h3><img src="assets/brand/angle_logo.png" alt="The Angle Africa" class="footer-logo"></h3>
+                    <h3><img src="/assets/brand/angle_logo.png" alt="The Angle Africa" class="footer-logo"></h3>
                     <p style="color: #cccccc; margin-bottom: 20px;">Delivering accurate, timely, and impactful news from Africa and around the world. Our mission is to inform, educate, and inspire.</p>
                   
                 </div>
@@ -1126,6 +1222,7 @@
         </div>
     </footer>
 
+    <script src="js/wordpress-adapter.js?v=wp-final-cleanup-1"></script>
     <script>
         // Tab functionality
         const tabs = document.querySelectorAll('.tab');
@@ -1144,71 +1241,7 @@
             });
         });
         
-        const podcastVideos = [
-            { id: 'DfAGiqP77YM', title: "The Angle Podcast EP 47 | From Engineering Student to Building SA’s Content Infrastructure", description: "Ndivho Manginya joins The Angle to discuss content infrastructure, ownership, and Africa's digital future." },
-            { id: 'isVLpcR6YYE', title: "The Angle Podcast EP 46 | From Township Streets to Tech Publishing - Philiso’s Journey" },
-            { id: 'plKV5LMsq3M', title: "The Angle Podcast EP 45 | Africa Talking is Building a Marketplace for the Next Generation of  Devs" },
-            { id: 'VokmlEDSnis', title: "The Angle Podcast EP44 | She built an AI platform to put African creators on the global brand table" },
-            { id: '-LpCFfUdgMo', title: "The Angle Podcast EP 43 | Build Your Brand, Then Scale: Marko Stavrou’s Founder Guide" },
-            { id: 'G3f86dQ78WU', title: "The Angle Podcast EP 42 | “Sell Intelligence, Not Raw Data” - Mark Nasila on Data Sovereignty" },
-            { id: 'lFAsS4Evo1c', title: "The Angle Podcast EP 41 | Every Industry Will Be Disrupted - Celiwe Ross on What Leaders Must Do Now" },
-            { id: 'I0Yl1C1y_4I', title: "The Angle Podcast EP 40 | Pay-on-Proof AI: How Isazi.ai Turned Clients into Evangelists" },
-            { id: 'LTjixWDXs-A', title: "The Angle Podcast EP 39 | Keeping African Agency in AI: Vukosi Marivate’s Call to Build" },
-            { id: 'qScfX4Y4avM', title: "The Angle Podcast EP 38 | Speed, Open Source, Ecosystems: The Faster Path to AI Value" },
-            { id: 'XoOQwHIIx38', title: "The Angle Podcast EP 37 | She Built an Earring That Fights Back: Hidden Camera + SOS" },
-            { id: '0hMhEr3W8hU', title: "The Angle Podcast EP 36 | From Hype to ROI - How to Make AI Actually Move the needle" },
-            { id: 'RziKee95L4g', title: "If Investors Don’t Understand the Opportunity, they Won’t Touch it  No Matter How Big it is.”" },
-            { id: '7z6c8978wDc', title: "The Angle Podcast EP 35 | Kojo Annan: What Really Kills Startups in Africa and How to Survive" },
-            { id: 'Pz-v9eMrzHs', title: "The Angle Podcast EP 34 | SA Is Not Ready for Climate Change, Insider on Risk, Data & Green Economy" },
-            { id: 'Yx5cK2uw-F0', title: "The Angle Podcast EP 33 | “Money Isn’t Real” - Penuel on Value, Community & SA’s Business Psyche" },
-            { id: 'xRfDhP5qiL8', title: "The Angle Podcast EP 32 | Inside iNKULU Creative’s Vision for AR-Driven Learning" },
-            { id: 'KVZyPD7YVzY', title: "The Angle Podcast EP 31 | Stage to Sandbox, Alby Michaels,Building Africa’s Leading Digital Festival" },
-            { id: 'xRfDhP5qiL8', title: "The Angle Podcast EP 32 | Inside iNKULU Creative’s Vision for AR-Driven Learning" },
-            { id: 'KVZyPD7YVzY', title: "The Angle Podcast EP 31 | Stage to Sandbox, Alby Michaels,Building Africa’s Leading Digital Festival" },
-            { id: 'kCiE2d3r7tg', title: "The Angle Podcast EP 30 | Gamification, Grit & Growth - Kim Chulu Amina" },
-            { id: '90A_6Kj62es', title: "The Angle Podcast EP 29 | Building Open Metaverse from Africa– Rick Treweek on Avatars, Worlds & Art" },
-            { id: 'yMMrUyo8cXs', title: "The Angle Podcast EP 28 | On the Metaverse Stage - Marinda Botha on VR Theatre and Storytelling" },
-            { id: 'mq03coWIwDo', title: "Landfill Dangers : The Shocking Reality of Waste Recycling!" },
-            { id: '2viS2q3b9wI', title: "The Angle Podcast EP 27 | How to Build a Startup That Fixes the System — Brendan Fernandez Shows How" },
-            { id: 'gLwAdl6zPh4', title: "The Angle Podcast EP 26 | No Bank, No Problem - How This App Is Changing Street Payments" },
-            { id: 'tznxbUxXYJA', title: "The Angle Podcast EP 25 | Digital Colonialism & Civic Tech | Power, Platforms, Policy" },
-            { id: 'MHYfsp3rfeE', title: "The Angle Podcast EP 24 |  SA is Leading the G20 – Can It Lead the Digital Revolution?" },
-            { id: '9E2ynFs9PUM', title: "The Angle Podcast EP 23 | Smart Cities or Digital Surveillance? | Tech, Trust & Governance" },
-            { id: 'kQEMEIRWzKU', title: "The Angle Podcast EP22 | Can SA Build a Tech Economy Without Big Tech? | Innovation, Policy & Power" },
-            { id: 'ZLiRJflVm3Y', title: "The Angle Podcast EP 21 | Why Your Internet Still Depends on Your Postal Code | SA's Digital Divide" },
-            { id: 'Om2BC4XOWnU', title: "Google Funds Media | AI can optimise newsrooms, and you can make some money still" },
-            { id: 'kbQTqUpYU6Y', title: "AI in News  Friend or Foe  The Future of Journalism!" },
-            { id: 'VqurKxrPyrk', title: "Is Google Helping or hurting online media?" },
-            { id: 'GRowT8d8rpg', title: "From Toys to Tech  One Game Dev's WILD Story!" },
-            { id: 'XvgucH7GeTA', title: "Is Saving the Planet Killing It  The Dark Side of Clean Tech" },
-            { id: 'EsGh3HTozyw', title: "Startup Funding & Media Revolution  Are You Ready For The Future" },
-            { id: '2V6PWpOH3e8', title: "True Cost  Phones, Burgers, and Saving the Planet It's Expensive!" },
-            { id: 'ZAdoVGVH6iQ', title: "Unlock Africa's Unicorn Potential  Capital, Policy, and Big Tech's Role" },
-            { id: 'vOx0JE8IgWk', title: "African Devs Hack Global Problems  Waste, Rhinos, & Woke Games!" },
-            { id: 'Kc9ErUa-VmA', title: "The Angle Podcast EP 20 | African game dev secrets - funding, marketing & sustainability" },
-            { id: 'Kc9ErUa-VmA', title: "The Angle Podcast EP 20 | African game dev secrets - funding, marketing & sustainability" },
-            { id: 'M4GoAfw_8_U', title: "The Angle Podcast EP 19 | Secrets to securing R5M in business grants | Lerato unpacks it" },
-            { id: 'kVB8WhnTvs0', title: "The Angle Podcast EP 18 | Disinformation, Big Tech, and the Fight for Digital Accountability" },
-            { id: 'nKQssQe_q8Y', title: "The Angle Podcast EP 17 | Twerking, Politics & Purpose - The wild world of Space Salad Studios" },
-            { id: '2WM1yo8tawg', title: "The Angle Podcast EP 16 | At 25, Nndwamato Manyanya Is Revolutionising Renewable Energy in Africa" },
-            { id: 'L40rZEQZI6k', title: "The Angle Podcast EP 15 | Innovative Tech Solutions with Thiba Mahlezana: AI, Robotics, and More" },
-            { id: 'Z4ky1VO30Hg', title: "The Angle Podcast EP 14 | Hands-On Learning: Kopano Makino on Revolutionising Education" },
-            { id: 'x0e9mWhuwPA', title: "The Angle Podcast EP 13 | Reflections on Future of Media, Sustainability and Digital Transformation" },
-            { id: '0nXH5l_qy38', title: "The Angle Podcast EP 12 |  Exploring the Future of XR in Africa with Dale Deacon" },
-            { id: 'IEkBz5Pt43U', title: "The Angle Podcast EP 11:  Driving Innovation and Inclusion | Mark Harris on Tech, Startups + Media" },
-            { id: '4h_Sl00XhKM', title: "The Angle Podcast EP 10 | Combating Misinformation with AI | Israel Olatunji Tijani" },
-            { id: 'WeF73Jq9Av4', title: "The Angle Podcast EP 8: Exploring Indie Gaming in South Africa with Kieran Reid" },
-            { id: 'Ty-k88YGjrA', title: "The Angle Podcast | Sh't left | Fak’ugesi Awards - Shining a spotlight on African digital creativity" },
-            { id: 'ZmPcUIvb-dc', title: "The Angle Podcast EP 7: Exploring Civic Tech | Urban Innovation  |Insights from Geci Karuri-Sebina" },
-            { id: 'YMdrPoJcTJQ', title: "The Angle Podcast EP 6: Fak'ugesi Revolutionising Digital Creativity in Africa | Eduardo Cachucho" },
-            { id: 'vrSyLv2sYew', title: "The Angle Podcast EP 5: African Startups - Funding Freefall, Corporate Clout,The Fight for Fair Play" },
-            { id: 'wtHEzgulig0', title: "Unlocking Investment in African Startups  Key Insights" },
-            { id: 'qOzjlAWfy48', title: "The Angle Podcast EP 4: Are locals drowning in the digital nomad wave?" },
-            { id: 'ObAu-IDPNnE', title: "The Angle Podcast EP 3: Whose agenda is being served by AI African data extraction? Data Capitalism?" },
-            { id: 'BP0S7VK4R8o', title: "The Angle Podcast; Digital Transformation, Africa, Tech" },
-            { id: 'dxWXfE8G9WU', title: "The Angle Podcast Ep 2:Financial Exclusion, Credit Score, Banks should lend money to poor people?" },
-            { id: 'GsGr19L9Cpk', title: "The Angle Podcast Ep 1: 90% of apps used in RSA are not locally made… due poor digital governance?" }
-        ];
+        const podcastVideos = [];
 
         function escapeHtml(value) {
             return String(value).replace(/[&<>"']/g, character => ({
@@ -1220,36 +1253,7 @@
             }[character]));
         }
 
-        function renderPodcastVideos() {
-            const podcastGrid = document.getElementById('podcast-episodes-grid');
-            if (!podcastGrid) return;
 
-            podcastGrid.innerHTML = podcastVideos.slice(1).map((video, index) => {
-                const archiveIndex = index + 2;
-                const number = String(archiveIndex).padStart(2, '0');
-                const title = video.title || `The Angle Podcast Archive Video ${number}`;
-                const description = video.description || 'A full podcast video from The Angle archive, listed from latest episode to earliest upload.';
-
-                return `
-                    <article class="episode-card" data-media-type="podcast">
-                        <div class="episode-image" style="background-image: url('https://i.ytimg.com/vi/${video.id}/hqdefault.jpg');">
-                            <div class="episode-category">Podcast</div>
-                        </div>
-                        <div class="episode-content">
-                            <h3 class="episode-title">${escapeHtml(title)}</h3>
-                            <div class="episode-meta">
-                                <span class="episode-host">The Angle</span>
-                                <span class="episode-date">Archive ${number}</span>
-                            </div>
-                            <p class="episode-excerpt">${escapeHtml(description)}</p>
-                            <button class="listen-now" type="button" data-video-id="${video.id}" data-video-title="${escapeHtml(title)}" data-video-description="${escapeHtml(description)}">Play Episode</button>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        renderPodcastVideos();
 
         const embeddedPlayer = document.getElementById('embedded-player');
         const videoFrame = document.getElementById('video-frame');
@@ -1271,10 +1275,13 @@
             });
 
             if (latestEpisode) {
-                latestEpisode.hidden = filter !== 'podcast';
+                latestEpisode.hidden =
+                    filter !== 'podcast' ||
+                    latestEpisode.dataset.available !== 'true';
             }
 
             if (embeddedPlayer) embeddedPlayer.hidden = true;
+            if (videoFrame) videoFrame.replaceChildren();
         }
 
         filterButtons.forEach(button => {
@@ -1349,6 +1356,7 @@
             });
         });
     </script>
-    <script src="js/mobile.js?v=20260604"></script>
+    <script src="/js/mobile.js?v=20260604"></script>
+<script src="js/wordpress-podcasts.js?v=wp-final-cleanup-1"></script>
 </body>
 </html>
