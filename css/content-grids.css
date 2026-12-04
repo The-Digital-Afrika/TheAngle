@@ -1,0 +1,25 @@
+﻿
+/* WordPress listing pagination */
+.listing-more {
+  display: block;
+  margin: 2rem auto;
+  padding: 0.8rem 1.75rem;
+  border: 1px solid #762b2b;
+  border-radius: 2rem;
+  background: #762b2b;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.listing-more[hidden] { display: none; }
+.listing-more:focus-visible { outline: 3px solid #d6a13f; outline-offset: 3px; }
+
+/* Keep article listings in fixed-width editorial columns. */
+.articles-content .articles-grid, [data-admin-content="articles"].articles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; align-items: stretch; }
+.articles-content .article-card { display: flex; flex-direction: column; min-width: 0; }
+.articles-content .article-image { aspect-ratio: 16 / 10; height: auto !important; min-height: 0 !important; background-size: cover; background-position: center; }
+.articles-content .article-content { display: flex; flex: 1; flex-direction: column; }
+.articles-content .article-excerpt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.articles-content .read-more { margin-top: auto; align-self: flex-start; }
+@media (max-width: 900px) { .articles-content .articles-grid, [data-admin-content="articles"].articles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 600px) { .articles-content .articles-grid, [data-admin-content="articles"].articles-grid { grid-template-columns: 1fr !important; } }

@@ -586,32 +586,8 @@
     <link rel="stylesheet" href="../css/responsive.css?v=20260604">
 </head>
 <body>
+    <a class="article-home-link" href="/index.html" aria-label="The Angle Home"><img src="/Logo-1-removebg-preview.png" alt="The Angle"></a>
     <!-- Header -->
-   <header>
-        <div class="container header-container">
-            <div class="logo"><img src="../Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
-            
-            <nav id="main-nav">
-                <ul>
-                    <li><a href="../index.html">Home</a></li>
-                    <li><a href="../about-us.html">About Us</a></li>
-                    <li><a href="../Elections.html" class="active">Elections</a></li>
-                    <li><a href="../Perspectives.html">Perspectives</a></li>
-                    <li><a href="../Articles.html">Articles</a></li>
-                    <li><a href="../Podcast.html">Podcast</a></li>
-                   
-                </ul>
-            </nav>
-            
-            <div class="header-actions">
-                
-                <button class="subscribe-btn"><a href="https://theangleafrica.substack.com/?utm_source=global-search">Subscribe</a></button>
-                <button class="mobile-menu-btn" id="mobile-menu-btn">
-                    <i class="fas fa-bars"></i>
-                </button>
-            </div>
-        </div>
-    </header>
     <!-- Hero Section -->
     <section class="hero-section">
         <div class="hero-content">
@@ -634,9 +610,9 @@
     <section class="article-section">
         <div class="container">
             <div class="article-container">
-                <a href="../Elections.html" class="back-button">
+                <a href="../Perspectives.html" class="back-button">
                     <i class="fas fa-arrow-left"></i>
-                    Back to Elections
+                    Back to Perspectives
                 </a>
                 
                 <div class="article-intro">
@@ -692,12 +668,12 @@
                 <div class="related-card">
                     <h3>Elections in a Digital Africa – 2024</h3>
                     <p>Exploring how digital technology is transforming electoral processes across the African continent and what it means for democracy.</p>
-                    <a href="../Elections.html">Read more →</a>
+                    <a href="../Perspectives.html">Read more →</a>
                 </div>
                 <div class="related-card">
                     <h3>Are African elections manipulated by foreign disinformation campaigns?</h3>
                     <p>Investigating the role of external actors in spreading misinformation during African electoral processes.</p>
-                    <a href="../Elections.html">Read more →</a>
+                    <a href="../Perspectives.html">Read more →</a>
                 </div>
             </div>
         </div>
@@ -716,15 +692,7 @@
                 
                 <div class="footer-column">
                     <h3>Quick Links</h3>
-                    <ul class="footer-links">
-                        <li><a href="../index.html">Home</a></li>
-                        <li><a href="../about-us.html">About Us</a></li>
-                        <li><a href="../Elections.html">Elections</a></li>
-                        <li><a href="../Perspectives.html">Perspectives</a></li>
-                        <li><a href="../Articles.html">Articles</a></li>
-                    <li><a href="../Podcast.html">Podcast</a></li>
-                        <li><a href="https://theangleafrica.substack.com/?utm_source=global-search">Subscribe</a></li>
-                    </ul>
+                    <ul class="footer-links"><li><a href="../index.html">Home</a></li><li><a href="../Articles.html">Articles</a></li><li><a href="../Perspectives.html">Perspectives</a></li><li><a href="../Podcast.html">Podcast</a></li><li><a href="../about-us.html">About Us</a></li></ul>
                 </div>
                 
                 <!-- Company footer column removed -->
@@ -749,7 +717,7 @@
         const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
         const nav = document.querySelector('nav');
         
-        mobileMenuBtn.addEventListener('click', () => {
+        if (mobileMenuBtn && mainNav) mobileMenuBtn.addEventListener('click', () => {
             nav.classList.toggle('active');
         });
         

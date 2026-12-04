@@ -1936,3 +1936,126 @@ footer .footer-links li:has(a[href$="Articles.html"]) {
     height: 190px !important;
   }
 }
+
+/* Compact homepage rhythm. Adjacent section padding combines to 32–48px. */
+body:has([data-homepage-hero-title]) .hero {
+  padding: 24px 0 !important;
+}
+body:has([data-homepage-hero-title]) .featured-stories,
+body:has([data-homepage-hero-title]) .perspectives,
+body:has([data-homepage-hero-title]) .podcast-section {
+  padding: 24px 0 !important;
+}
+body:has([data-homepage-hero-title]) .section-header { margin-bottom: 24px; }
+body:has([data-homepage-hero-title]) .section-more { margin-top: 24px; }
+
+/* Shared compact footer. */
+footer { padding: 36px 0 16px !important; }
+footer .footer-grid {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, .8fr) minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: clamp(24px, 4vw, 52px) !important;
+  margin-bottom: 24px !important;
+}
+footer .footer-column,
+footer .footer-column:first-child,
+footer .footer-column:nth-child(2),
+footer .footer-column:nth-child(3) { min-width: 0; text-align: left !important; }
+footer .footer-column h3,
+footer .footer-column:first-child h3,
+footer .footer-column:nth-child(2) h3,
+footer .footer-column:nth-child(3) h3 {
+  justify-content: flex-start !important;
+  margin: 0 0 12px !important;
+  font-size: 16px !important;
+}
+footer .footer-logo { width: min(145px, 100%) !important; height: auto !important; margin: 0 !important; }
+footer .footer-column:first-child p { max-width: 36ch !important; margin: 0 !important; text-align: left !important; font-size: 14px !important; line-height: 1.55 !important; }
+footer .footer-links li,
+footer .footer-column:nth-child(2) .footer-links li { justify-content: flex-start !important; align-items: flex-start !important; gap: 10px !important; margin: 0 0 8px !important; }
+footer .footer-links a { font-size: 14px !important; line-height: 1.5 !important; }
+footer .footer-links i { font-size: 16px !important; }
+footer .copyright { padding-top: 16px !important; font-size: 13px !important; }
+
+/* The home link is not a navigation header and is hidden on desktop. */
+.article-home-link { display: none; }
+
+/* WordPress article body only; preserve its markup and sanitisation. */
+[data-admin-article-detail] .article-copy {
+  max-width: 72ch;
+  font-size: 18px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+[data-admin-article-detail] .article-copy p { font-size: inherit; line-height: inherit; margin: 0 0 20px; }
+[data-admin-article-detail] .article-copy p:empty { display: none; }
+[data-admin-article-detail] .article-copy h2,
+[data-admin-article-detail] .article-copy h3,
+[data-admin-article-detail] .article-copy h4 { margin: 32px 0 16px; line-height: 1.3; }
+[data-admin-article-detail] .article-copy ul,
+[data-admin-article-detail] .article-copy ol,
+[data-admin-article-detail] .article-copy blockquote,
+[data-admin-article-detail] .article-copy figure { margin: 20px 0 !important; }
+[data-admin-article-detail] .article-copy li { margin-bottom: 8px; }
+[data-admin-article-detail] .article-copy img { max-width: 100%; height: auto; }
+[data-admin-article-detail] .article-copy + * { margin-top: 24px; }
+[data-admin-article-detail] .video-embed { margin: 24px 0; }
+
+@media (max-width: 768px) {
+  body:has([data-homepage-hero-title]) .hero { padding: 16px 0 !important; }
+  body:has([data-homepage-hero-title]) .featured-stories,
+  body:has([data-homepage-hero-title]) .perspectives,
+  body:has([data-homepage-hero-title]) .podcast-section { padding: 16px 0 !important; }
+  body:has([data-homepage-hero-title]) .section-header { margin-bottom: 20px; }
+  body:has([data-homepage-hero-title]) .section-more { margin-top: 20px; }
+  footer { padding: 28px 0 14px !important; }
+  footer .footer-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 22px !important; margin-bottom: 22px !important; }
+  footer .footer-links a { display: inline-block; padding: 3px 0; }
+  .article-home-link {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 48px;
+    padding: 6px 16px;
+    background: #fff;
+  }
+  .article-home-link img { display: block; width: auto; max-width: 120px; height: 34px; object-fit: contain; }
+  .article-home-link:focus-visible { outline: 3px solid #d6a13f; outline-offset: -3px; }
+  [data-admin-article-detail] .article-copy { font-size: 16px; line-height: 1.7; }
+  [data-admin-article-detail] .article-copy p { margin-bottom: 18px; }
+}
+
+/* Article logo and hero: keep the original image proportions and top detail. */
+body:has(> .article-home-link) { position: relative; }
+.article-home-link {
+  display: flex;
+  position: absolute;
+  z-index: 10;
+  top: 12px;
+  left: clamp(16px, 4vw, 32px);
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #fff;
+}
+.article-home-link img { display: block; width: auto; max-width: 140px; height: 36px; object-fit: contain; }
+.article-home-link:focus-visible { outline: 3px solid #d6a13f; outline-offset: 3px; }
+body:has(> .article-home-link) .hero-section {
+  min-height: clamp(400px, 52vh, 520px) !important;
+  height: auto !important;
+  padding-top: 90px !important;
+  background-position: center 25% !important;
+}
+body:has(> .article-home-link) .hero-bg-image { object-fit: cover; object-position: center 25%; }
+body:has(> .article-home-link) .hero-back-button { left: auto !important; right: clamp(16px, 4vw, 32px) !important; top: 12px !important; }
+
+/* Compensate for the transparent padding in the existing footer logo asset. */
+footer .footer-logo { transform: translateY(-28px); margin-bottom: -45px !important; }
+
+@media (max-width: 768px) {
+  .article-home-link { min-height: 42px; padding: 4px 8px; }
+  .article-home-link img { height: 32px; max-width: 120px; }
+  body:has(> .article-home-link) .hero-section { min-height: 340px !important; padding-top: 78px !important; }
+}

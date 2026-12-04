@@ -569,29 +569,7 @@
     <link rel="stylesheet" href="/css/responsive.css?v=20260612">
 </head>
 <body>
-    <header class="site-header">
-        <div class="container header-container">
-            <a href="index.html" class="logo" aria-label="The Angle Africa home">
-                <img src="/Logo-1-removebg-preview.png" alt="The Angle Africa">
-            </a>
-            <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle menu">
-                <i class="fas fa-bars"></i>
-            </button>
-            <nav id="main-nav">
-                <ul>
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="about-us.html">About Us</a></li>
-                    <li><a href="Elections.html">Elections</a></li>
-                    <li><a href="Perspectives.html">Perspectives</a></li>
-                    <li><a href="Articles.html" class="active">Articles</a></li>
-                    <li><a href="Podcast.html">Podcast</a></li>
-                </ul>
-            </nav>
-            <div class="header-actions">
-                <a class="subscribe-btn" href="https://theangleafrica.substack.com/?utm_source=global-search" target="_blank" rel="noopener">Subscribe</a>
-            </div>
-        </div>
-    </header>
+    <a class="article-home-link" href="/index.html" aria-label="The Angle Home"><img src="/Logo-1-removebg-preview.png" alt="The Angle"></a>
 
     <main data-admin-article-detail>
         <div class="article-container">
@@ -611,13 +589,11 @@
 
                 <div class="footer-column">
                     <h3>Quick Links</h3>
-                    <ul class="footer-links">
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="about-us.html">About Us</a></li>
-                        <li><a href="Elections.html">Elections</a></li>
-                        <li><a href="Perspectives.html">Perspectives</a></li>
-                        <li><a href="Podcast.html">Podcast</a></li>
-                    </ul>
+                    <ul class="footer-links"><li><a href="index.html">Home</a></li>
+                    <li><a href="Articles.html">Articles</a></li>
+                    <li><a href="Perspectives.html">Perspectives</a></li>
+                    <li><a href="Podcast.html">Podcast</a></li>
+                    <li><a href="about-us.html">About Us</a></li></ul>
                 </div>
 
                 <div class="footer-column">
@@ -630,18 +606,6 @@
             <div class="copyright">&copy; 2024 The Angle Africa. All rights reserved.</div>
         </div>
     </footer>
-
-    <script>
-        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-        const mainNav = document.getElementById('main-nav');
-
-        mobileMenuBtn.addEventListener('click', function () {
-            mainNav.classList.toggle('active');
-            const icon = mobileMenuBtn.querySelector('i');
-            icon.classList.toggle('fa-bars');
-            icon.classList.toggle('fa-times');
-        });
-    </script>
     <script src="/js/vendor/purify.min.js?v=3.5.0"></script>
     <script src="/js/wordpress-adapter.js?v=wp-final-cleanup-1"></script>
     <script src="/js/admin-content.js?v=wp-final-cleanup-1"></script>

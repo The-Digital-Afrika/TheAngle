@@ -18,6 +18,7 @@ $page = basename($_SERVER['REQUEST_URI']
     : '');
 
 if (!in_array($page, $allowed, true)) {
+    header('X-Robots-Tag: noindex, nofollow');
     http_response_code(404);
     exit('Page not found');
 }
@@ -25,6 +26,7 @@ if (!in_array($page, $allowed, true)) {
 $template = file_get_contents($base . '/' . $page);
 
 if ($template === false) {
+    header('X-Robots-Tag: noindex, nofollow');
     http_response_code(500);
     exit('Template unavailable');
 }
@@ -53,12 +55,45 @@ function cleanTitle($value): string {
     );
 }
 
+// Keep one authoritative robots meta tag even if a template gains an older one.
+function withoutRobotsMeta(string $html): string {
+    return preg_replace(
+        '~<meta\b(?=[^>]*\bname\s*=\s*["\x27]?robots(?:["\x27\s/>]))[^>]*>~i',
+        '',
+        $html
+    );
+}
+
+function isProductionHost($host): bool {
+    return is_string($host) &&
+        preg_match('/^(?:theangle\.co\.za|www\.theangle\.co\.za)(?::[0-9]{1,5})?$/iD', $host) === 1;
+}
+
+function robotsDirective($seo, $host): string {
+    if (!isProductionHost($host)) return 'noindex, nofollow';
+    $robots = is_array($seo) ? ($seo['robots'] ?? null) : false;
+    if ($robots === null) return 'index, follow';
+    if (!is_array($robots) || ($robots !== [] && array_is_list($robots))) return 'noindex, nofollow';
+    $directives = [];
+    foreach (['index' => 'noindex', 'follow' => 'nofollow'] as $positive => $negative) {
+        if (!array_key_exists($positive, $robots)) {
+            $directives[] = $positive;
+            continue;
+        }
+        $value = $robots[$positive];
+        $value = is_string($value) ? strtolower(trim($value)) : '';
+        $directives[] = $value === $positive ? $positive : $negative;
+    }
+    return implode(', ', $directives);
+}
+
 function unavailable($template, $status): void {
     header('X-Robots-Tag: noindex, nofollow');
     http_response_code($status);
+    $template = withoutRobotsMeta($template);
     echo str_replace(
         '</head>',
-        '<meta name="robots" content="noindex,nofollow"></head>',
+        '<meta name="robots" content="noindex, nofollow" data-angle-seo="server"></head>',
         $template
     );
     exit;
@@ -129,7 +164,11 @@ if (!$post || ($post['status'] ?? '') !== 'publish') {
     unavailable($template, 404);
 }
 
-$seo = $post['yoast_head_json'] ?? [];
+$rawSeo = $post['yoast_head_json'] ?? null;
+$validSeo = is_array($rawSeo) && ($rawSeo === [] || !array_is_list($rawSeo));
+$seo = $validSeo ? $rawSeo : [];
+$robotsSeo = $rawSeo === null || $validSeo ? $seo : false;
+$template = withoutRobotsMeta($template);
 $categories = array_map('intval', $post['categories'] ?? []);
 
 if (in_array(9, $categories, true) ||
@@ -177,7 +216,7 @@ $canonical = 'https://theangle.co.za/'
 
 $meta = [
     'description' => $description,
-    'robots' => 'index, follow',
+    'robots' => robotsDirective($robotsSeo, $_SERVER['HTTP_HOST'] ?? ''),
     'twitter:card' => 'summary_large_image',
     'twitter:title' => $socialTitle,
     'twitter:description' => $socialDescription,
@@ -198,7 +237,9 @@ $head = '<link rel="canonical" href="'
 
 foreach ($meta as $name => $value) {
     $head .= '<meta name="' . esc($name)
-        . '" content="' . esc($value) . '">' . PHP_EOL;
+        . '" content="' . esc($value) . '"'
+        . ($name === 'robots' ? ' data-angle-seo="server"' : '')
+        . '>' . PHP_EOL;
 }
 
 foreach ($og as $property => $value) {

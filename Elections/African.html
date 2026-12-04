@@ -873,31 +873,8 @@
     <link rel="stylesheet" href="../css/responsive.css?v=20260612">
 </head>
 <body>
+    <a class="article-home-link" href="/index.html" aria-label="The Angle Home"><img src="/Logo-1-removebg-preview.png" alt="The Angle"></a>
     <!-- Header -->
-    <header>
-        <div class="container header-container">
-            <div class="logo"><img src="../Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
-            
-            <nav id="main-nav">
-                <ul>
-                    <li><a href="../index.html">Home</a></li>
-                    <li><a href="../about-us.html">About Us</a></li>
-                    <li><a href="../Elections.html" class="active">Elections</a></li>
-                    <li><a href="../Perspectives.html">Perspectives</a></li>
-                    <li><a href="../Articles.html">Articles</a></li>
-                    <li><a href="../Podcast.html">Podcast</a></li>
-                </ul>
-            </nav>
-            
-            <div class="header-actions">
-                
-                <button class="subscribe-btn"><a href="https://theangleafrica.substack.com/?utm_source=global-search">Subscribe</a></button>
-                <button class="mobile-menu-btn" id="mobile-menu-btn">
-                    <i class="fas fa-bars"></i>
-                </button>
-            </div>
-        </div>
-    </header>
 
     <!-- Hero Section -->
     <section class="hero-section">
@@ -922,9 +899,9 @@
     <!-- Article Content -->
     <section class="article-section">
         <div class="article-container">
-            <a href="../Elections.html" class="back-button">
+            <a href="../Perspectives.html" class="back-button">
                 <i class="fas fa-arrow-left"></i>
-                Back to Elections
+                Back to Perspectives
             </a>
             
             <div class="article-intro">
@@ -1118,46 +1095,6 @@
     </section>
 
     <!-- Connect Section -->
-    <section class="connect-section">
-        <div class="container">
-            <h2 class="section-title" style="color: black;">Connect With Us</h2>
-            
-            <div class="connect-grid">
-                <div class="connect-card">
-                    <h3>Stay Updated</h3>
-                    <p>Subscribe to our newsletter for the latest insights on African digital culture, creativity, and innovation.</p>
-                    <div class="platform-links">
-                        <a href="https://theangleafrica.substack.com/?utm_source=global-search" class="platform-link" target="_blank">Subscribe to Newsletter</a>
-                    </div>
-                </div>
-                
-                <div class="connect-card">
-                    <h3>Listen to Our Podcast</h3>
-                    <p>Available on all major podcast platforms</p>
-                    <div class="platform-links">
-                        <a href="https://open.spotify.com/show/2ScSSilPfkwK0DgXZDQR07" class="platform-link" target="_blank">Spotify</a>
-                        <a href="https://www.youtube.com/channel/UCf7AJTPSVYzddYLylpfzmDQ" class="platform-link" target="_blank">YouTube</a>
-                        <a href="https://theangleafrica.substack.com/" class="platform-link" target="_blank">Substack</a>
-                    </div>
-                </div>
-                
-                <div class="connect-card">
-                    <h3>Follow Our Updates</h3>
-                    <p>Stay connected on social media for daily updates and community discussions</p>
-                    <div class="social-links">
-                        <a href="https://x.com/TheAngle_Afrika" target="_blank"><i class="fab fa-twitter"></i></a>
-                        <a href="https://www.instagram.com/theangle.afrika/" target="_blank"><i class="fab fa-instagram"></i></a>
-                        <a href="https://linkedin.com/the-angle-africa" target="_blank"><i class="fab fa-linkedin-in"></i></a>
-                        <a href="https://www.tiktok.com/@the.angle.podcast" target="_blank"><i class="fab fa-tiktok"></i></a>
-                        <a href="https://web.facebook.com/people/The-Angle-Africa/61569042767052/" target="_blank"><i class="fab fa-facebook-f"></i></a>
-                    </div>
-                    <div class="contact-info">
-                        <p><i class="fas fa-map-marker-alt"></i> 41 Juta Street, Braamfontein</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 
     <!-- Footer -->
     <footer>
@@ -1171,15 +1108,7 @@
                 
                 <div class="footer-column">
                     <h3>Quick Links</h3>
-                    <ul class="footer-links">
-                            <li><a href="../index.html">Home</a></li>
-                            <li><a href="../about-us.html">About Us</a></li>
-                            <li><a href="../Elections.html">Elections</a></li>
-                            <li><a href="../Perspectives.html">Perspectives</a></li>
-                            <li><a href="../Articles.html">Articles</a></li>
-                        <li><a href="../Podcast.html">Podcast</a></li>
-                            <li><a href="https://theangleafrica.substack.com/?utm_source=global-search">Subscribe</a></li>
-                    </ul>
+                    <ul class="footer-links"><li><a href="../index.html">Home</a></li><li><a href="../Articles.html">Articles</a></li><li><a href="../Perspectives.html">Perspectives</a></li><li><a href="../Podcast.html">Podcast</a></li><li><a href="../about-us.html">About Us</a></li></ul>
                 </div>
                 
                 <!-- Company footer column removed -->
@@ -1204,7 +1133,7 @@
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         const mainNav = document.getElementById('main-nav');
         
-        mobileMenuBtn.addEventListener('click', () => {
+        if (mobileMenuBtn && mainNav) mobileMenuBtn.addEventListener('click', () => {
             mainNav.classList.toggle('active');
             const icon = mobileMenuBtn.querySelector('i');
             if (mainNav.classList.contains('active')) {
@@ -1218,7 +1147,7 @@
         
         // Close menu when clicking outside on mobile
         document.addEventListener('click', (event) => {
-            if (window.innerWidth <= 768) {
+            if (window.innerWidth <= 768 && mainNav && mobileMenuBtn) {
                 if (!mainNav.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
                     mainNav.classList.remove('active');
                     const icon = mobileMenuBtn.querySelector('i');

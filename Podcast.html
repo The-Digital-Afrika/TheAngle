@@ -865,99 +865,7 @@
     </style>
     <link rel="stylesheet" href="/css/responsive.css?v=20260612">
 
-<style id="wp-shorts-layout">
-
-/* Ensure inactive sections are genuinely hidden */
-.latest-episode[hidden],
-.media-section[hidden],
-.embedded-player[hidden] {
-    display: none !important;
-}
-
-/* Compact Shorts grid */
-[data-media-section="short"] .episodes-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
-    align-items: start;
-}
-
-/* Prevent individual Shorts from stretching */
-[data-media-section="short"] .episode-card {
-    width: 100%;
-    max-width: 280px;
-    min-width: 0;
-    overflow: hidden;
-    border-radius: 12px;
-}
-
-/* Portrait video thumbnails */
-[data-media-section="short"] .episode-image {
-    width: 100%;
-    height: auto !important;
-    aspect-ratio: 9 / 16;
-    background-size: contain !important;
-    background-position: center !important;
-    background-repeat: no-repeat !important;
-    background-color: #171717;
-}
-
-/* Compact card information */
-[data-media-section="short"] .episode-content {
-    padding: 16px;
-}
-
-[data-media-section="short"] .episode-title {
-    font-size: 18px;
-    line-height: 1.4;
-}
-
-[data-media-section="short"] .episode-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    font-size: 12px;
-}
-
-[data-media-section="short"] .episode-excerpt {
-    font-size: 13px;
-    line-height: 1.5;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-[data-media-section="short"] .listen-now {
-    font-size: 11px;
-    padding: 10px 16px;
-}
-
-/* Tablet */
-@media (max-width: 1024px) {
-    [data-media-section="short"] .episodes-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 18px;
-    }
-}
-
-/* Mobile */
-@media (max-width: 600px) {
-    [data-media-section="short"] .episodes-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    [data-media-section="short"] .episode-content {
-        padding: 12px;
-    }
-
-    [data-media-section="short"] .episode-title {
-        font-size: 15px;
-    }
-}
-
-</style>
+<style>.latest-episode[hidden],.embedded-player[hidden]{display:none!important}</style>
 
 <link rel="stylesheet" href="/css/content-grids.css?v=1">
 </head>
@@ -967,22 +875,14 @@
         <div class="container header-container">
             <div class="logo"><img src="/Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
             
-            <nav id="main-nav">
-                <ul>
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="about-us.html">About Us</a></li>
-                    <li><a href="Elections.html">Elections</a></li>
-                    <li><a href="Perspectives.html">Perspectives</a></li>
+            <nav id="main-nav" aria-label="Main navigation"><ul><li><a href="index.html">Home</a></li>
                     <li><a href="Articles.html">Articles</a></li>
-                    <li><a href="Podcast.html" class="active">Podcast</a></li>
-                    
-                </ul>
-            </nav>
+                    <li><a href="Perspectives.html">Perspectives</a></li>
+                    <li><a href="Podcast.html" class="active" aria-current="page">Podcast</a></li>
+                    <li><a href="about-us.html">About Us</a></li></ul></nav>
             
             <div class="header-actions">
-                
-                <button class="subscribe-btn"><a href="https://theangleafrica.substack.com/?utm_source=global-search">Subscribe</a></button>
-                <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">
                     <i class="fas fa-bars"></i>
                 </button>
             </div>
@@ -1020,18 +920,14 @@
     <!-- Podcast Content Section -->
     <section class="podcast-content">
         <div class="container">
-            <div class="podcast-filters" aria-label="Podcast media filters">
-                <button class="filter-btn active" type="button" data-filter="podcast">Full Episodes</button>
-                <button class="filter-btn" type="button" data-filter="short">Shorts</button>
-            </div>
 
-            <section class="latest-episode" data-media-type="podcast" aria-labelledby="latest-episode-title">
+            <section hidden class="latest-episode" data-media-type="podcast" aria-labelledby="latest-episode-title">
                 <div class="latest-thumbnail" role="img" aria-label="The Angle Podcast episode thumbnail"></div>
                 <div class="latest-copy">
                     <div class="latest-label">Latest Episode</div>
-                    <h2 class="latest-title" id="latest-episode-title">The Angle Podcast EP 47 | From Engineering Student to Building SA's Content Infrastructure</h2>
-                    <p class="latest-description">Ndivho Manginya, founder of Phanda Studios, joins The Angle to discuss content infrastructure, ownership, and Africa's digital future.</p>
-                    <button class="listen-now" type="button" data-video-id="DfAGiqP77YM" data-video-title="The Angle Podcast EP 47 | From Engineering Student to Building SA's Content Infrastructure" data-video-description="Ndivho Manginya joins The Angle to discuss content infrastructure, ownership, and Africa's digital future.">Watch Latest Episode</button>
+                    <h2 class="latest-title" id="latest-episode-title">Loading latest episode...</h2>
+                    <p class="latest-description"></p>
+                    <button class="listen-now" type="button">Watch Latest Episode</button>
                 </div>
             </section>
 
@@ -1053,88 +949,6 @@
                 <div class="episodes-grid" id="podcast-episodes-grid"></div>
             </div>
 
-            <div class="media-section" data-media-section="short">
-                <h2 class="section-title">Shorts</h2>
-                <p class="section-subtitle">Short-form clips from recent conversations, grouped separately from full podcast episodes.</p>
-
-                <div class="episodes-grid">
-                    <article class="episode-card" data-media-type="short">
-                        <div class="episode-image" style="background-image: url('https://i2.ytimg.com/vi/mtc71S-nivE/hqdefault.jpg');">
-                            <div class="episode-category">Short</div>
-                        </div>
-                        <div class="episode-content">
-                            <h3 class="episode-title">Broadcast Van In A Box, This Tech Changes EVERYTHING!</h3>
-                            <div class="episode-meta">
-                                <span class="episode-host">The Angle</span>
-                                <span class="episode-date">Apr 28, 2026</span>
-                            </div>
-                            <p class="episode-excerpt">Ndivho Manginya of Phanda Studios unpacks the hidden infrastructure behind scalable content creation in Africa.</p>
-                            <button class="listen-now" type="button" data-video-id="mtc71S-nivE" data-video-title="Broadcast Van In A Box, This Tech Changes EVERYTHING!" data-video-description="A short clip on the hidden infrastructure behind scalable content creation in Africa.">Play Short</button>
-                        </div>
-                    </article>
-
-                    <article class="episode-card" data-media-type="short">
-                        <div class="episode-image" style="background-image: url('https://i3.ytimg.com/vi/R2uOULehgZI/hqdefault.jpg');">
-                            <div class="episode-category">Short</div>
-                        </div>
-                        <div class="episode-content">
-                            <h3 class="episode-title">Keep Data LOCAL & Get PAID FAIRLY | Content Creation Economy</h3>
-                            <div class="episode-meta">
-                                <span class="episode-host">The Angle</span>
-                                <span class="episode-date">Apr 23, 2026</span>
-                            </div>
-                            <p class="episode-excerpt">A clip on content ownership, data sovereignty, and why African creators need fairer digital economics.</p>
-                            <button class="listen-now" type="button" data-video-id="R2uOULehgZI" data-video-title="Keep Data LOCAL & Get PAID FAIRLY | Content Creation Economy" data-video-description="A short clip on content ownership, data sovereignty, and fairer creator economics.">Play Short</button>
-                        </div>
-                    </article>
-
-                    <article class="episode-card" data-media-type="short">
-                        <div class="episode-image" style="background-image: url('https://i2.ytimg.com/vi/m3GcGBKgrog/hqdefault.jpg');">
-                            <div class="episode-category">Short</div>
-                        </div>
-                        <div class="episode-content">
-                            <h3 class="episode-title">Empower Creators FIRST, Build Infrastructure Then Regulation After</h3>
-                            <div class="episode-meta">
-                                <span class="episode-host">The Angle</span>
-                                <span class="episode-date">Apr 21, 2026</span>
-                            </div>
-                            <p class="episode-excerpt">A sharp take on why creators need infrastructure, leverage, and ownership before regulation can truly help.</p>
-                            <button class="listen-now" type="button" data-video-id="m3GcGBKgrog" data-video-title="Empower Creators FIRST, Build Infrastructure Then Regulation After" data-video-description="A short clip on infrastructure, leverage, and creator ownership.">Play Short</button>
-                        </div>
-                    </article>
-
-                    <article class="episode-card" data-media-type="short">
-                        <div class="episode-image" style="background-image: url('https://i4.ytimg.com/vi/GPiwJ80JXiQ/hqdefault.jpg');">
-                            <div class="episode-category">Short</div>
-                        </div>
-                        <div class="episode-content">
-                            <h3 class="episode-title">The Power of a Shared Vision, Key To Startup Success</h3>
-                            <div class="episode-meta">
-                                <span class="episode-host">The Angle</span>
-                                <span class="episode-date">Apr 20, 2026</span>
-                            </div>
-                            <p class="episode-excerpt">A focused clip from the Phanda Studios conversation on alignment, team building, and startup momentum.</p>
-                            <button class="listen-now" type="button" data-video-id="GPiwJ80JXiQ" data-video-title="The Power of a Shared Vision, Key To Startup Success" data-video-description="A short clip on alignment, team building, and startup momentum.">Play Short</button>
-                        </div>
-                    </article>
-
-                    <article class="episode-card" data-media-type="short">
-                        <div class="episode-image" style="background-image: url('https://i1.ytimg.com/vi/tYcTdUHRTt4/hqdefault.jpg');">
-                            <div class="episode-category">Short</div>
-                        </div>
-                        <div class="episode-content">
-                            <h3 class="episode-title">If We Don't Build Infrastructure, We'll Always Be Users Of Big Tech</h3>
-                            <div class="episode-meta">
-                                <span class="episode-host">The Angle</span>
-                                <span class="episode-date">Apr 18, 2026</span>
-                            </div>
-                            <p class="episode-excerpt">A creator-economy clip about why African builders need to own more than just the content layer.</p>
-                            <button class="listen-now" type="button" data-video-id="tYcTdUHRTt4" data-video-title="If We Don't Build Infrastructure, We'll Always Be Users Of Big Tech" data-video-description="A short clip about why African builders need to own more than the content layer.">Play Short</button>
-                        </div>
-                    </article>
-                </div>
-            </div>
-
             <div class="platform-links" style="margin-top: 44px;">
                 <a href="Articles.html" class="platform-link">Browse All Articles</a>
                 <a href="https://open.spotify.com/show/2ScSSilPfkwK0DgXZDQR07" class="platform-link" target="_blank">Listen on Spotify</a>
@@ -1142,46 +956,6 @@
         </div>
     </section>
     <!-- Connect Section -->
-    <section class="connect-section">
-        <div class="container">
-            <h2 class="section-title" style="color: black;">Listen & Connect</h2>
-            
-            <div class="connect-grid">
-                <div class="connect-card">
-                    <h3>Subscribe to Our Podcast</h3>
-                    <p>Never miss an episode. Subscribe on your favorite platform and get notified about new releases.</p>
-                    <div class="platform-links">
-                        <a href="https://open.spotify.com/show/2ScSSilPfkwK0DgXZDQR07" class="platform-link" target="_blank">Spotify</a>
-                        <a href="https://theangleafrica.substack.com/" class="platform-link" target="_blank">Substack</a>
-                        <a href="https://www.youtube.com/channel/UCf7AJTPSVYzddYLylpfzmDQ" class="platform-link" target="_blank" rel="noopener">YouTube</a>
-                    </div>
-                </div>
-                
-                <div class="connect-card">
-                    <h3>Newsletter Updates</h3>
-                    <p>Get episode summaries, exclusive content, and behind-the-scenes insights delivered to your inbox.</p>
-                    <div class="platform-links">
-                        <a href="https://theangleafrica.substack.com/?utm_source=global-search" class="platform-link" target="_blank">Subscribe to Newsletter</a>
-                    </div>
-                </div>
-                
-                <div class="connect-card">
-                    <h3>Follow Our Conversations</h3>
-                    <p>Join the discussion on social media and connect with our community of innovators.</p>
-                    <div class="social-links">
-                        <a href="https://x.com/TheAngle_Afrika" target="_blank"><i class="fab fa-twitter"></i></a>
-                        <a href="https://www.instagram.com/theangle.afrika/" target="_blank"><i class="fab fa-instagram"></i></a>
-                        <a href="https://linkedin.com/the-angle-africa" target="_blank"><i class="fab fa-linkedin-in"></i></a>
-                        <a href="https://www.tiktok.com/@the.angle.podcast" target="_blank"><i class="fab fa-tiktok"></i></a>
-                        <a href="https://web.facebook.com/people/The-Angle-Africa/61569042767052/" target="_blank"><i class="fab fa-facebook-f"></i></a>
-                    </div>
-                    <div class="contact-info">
-                        <p><i class="fas fa-map-marker-alt"></i> 41 Juta Street, Braamfontein</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 
     <!-- Footer -->
     <footer>
@@ -1195,14 +969,11 @@
                 
                 <div class="footer-column">
                     <h3>Quick Links</h3>
-                    <ul class="footer-links">
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="about-us.html">About Us</a></li>
-                        <li><a href="Elections.html">Elections</a></li>
-                        <li><a href="Perspectives.html">Perspectives</a></li>
-                        <li><a href="Articles.html">Articles</a></li>
-                        <li><a href="Podcast.html">Podcast</a></li>
-                    </ul>
+                    <ul class="footer-links"><li><a href="index.html">Home</a></li>
+                    <li><a href="Articles.html">Articles</a></li>
+                    <li><a href="Perspectives.html">Perspectives</a></li>
+                    <li><a href="Podcast.html">Podcast</a></li>
+                    <li><a href="about-us.html">About Us</a></li></ul>
                 </div>
                 
                 <!-- Company footer column removed -->

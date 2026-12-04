@@ -1234,7 +1234,29 @@
         display: none !important;
     }
 </style>
-</head>
+<style>
+/* Featured stories and even editorial cards */
+.hero-main, .hero-copy { min-height: 480px; }
+.hero-copy { max-width: 650px; }
+.hero-title { font-size: clamp(2.1rem, 3.6vw, 3.3rem); line-height: 1.12; }
+.hero-sidebar { display: flex !important; flex-direction: column; padding: 0 28px !important; background: #fff !important; }
+.hero-sidebar::before { display: none; }
+.hero-sidebar .sidebar-item { flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.hero-sidebar .sidebar-excerpt { margin: 8px 0 12px; line-height: 1.5; }
+.hero-sidebar .read-more { align-self: flex-start; }
+.section-more { text-align: center; margin-top: 32px; }
+.stories-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.featured-stories .story-card:first-child { grid-column: auto; }
+.featured-stories .story-card:first-child .story-image { aspect-ratio: 16 / 10; }
+.featured-stories .story-card:first-child .story-title { font-size: 22px; line-height: 1.3; }
+.featured-stories .story-image { width: 100%; aspect-ratio: 16 / 10; height: auto; background-size: cover; background-position: center; }
+.featured-stories .story-content { flex: 1; display: flex; flex-direction: column; }
+.featured-stories .story-title { font-size: 22px; line-height: 1.3; }
+.featured-stories .story-excerpt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.featured-stories .story-meta { margin-top: auto; }
+@media (max-width: 800px) { .stories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 600px) { .stories-grid { grid-template-columns: 1fr !important; } .hero-main, .hero-copy { min-height: 420px; } }
+</style></head>
 <body>
     <!-- Header -->
     <header>
@@ -1242,127 +1264,20 @@
             <div class="logo"><img src="/Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
             
             <div class="tabs-section">
-                <div class="tabs-container" aria-label="Main navigation">
-                    <div class="tab active"><a href="index.html">Home</a></div>
-                    <div class="tab"><a href="about-us.html">About Us</a></div>
-                    <div class="tab"><a href="Elections.html">Elections</a></div>
-                    <div class="tab"><a href="Perspectives.html">Perspectives</a></div>
-                    <div class="tab"><a href="Articles.html">Articles</a></div>
-                    <div class="tab"><a href="Podcast.html">Podcast</a></div>
-                </div>
-
-            </div>
-            
-            <div class="header-actions">
-                
-                <button class="subscribe-btn"><a href="https://theangleafrica.substack.com/?utm_source=global-search">Subscribe</a></button>
-                <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <div class="tabs-container" aria-label="Main navigation"><div class="tab active"><a href="index.html">Home</a></div><div class="tab"><a href="Articles.html">Articles</a></div><div class="tab"><a href="Perspectives.html">Perspectives</a></div><div class="tab"><a href="Podcast.html">Podcast</a></div><div class="tab"><a href="about-us.html">About Us</a></div></div></div><div class="header-actions">
+                <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">
                     <i class="fas fa-bars"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <div class="site-ribbon">
-        <div class="container ribbon-container">
-            <span class="ribbon-label">Headlines</span>
-            <div class="ribbon-slider" aria-label="Article keyword links">
-                <div class="ribbon-track"></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="container hero-container">
-            <div class="hero-main">
-                <div class="hero-copy">
-                    <div class="hero-kicker">
-                        <div class="hero-category" data-homepage-hero-category></div>
-                        <span class="hero-date" data-homepage-hero-kicker></span>
-                    </div>
-                    <h1 class="hero-title" data-homepage-hero-title>Loading latest story...</h1>
-                    <div class="hero-meta">
-                        <span class="hero-author" data-homepage-hero-author></span>
-                        <span class="hero-date" data-homepage-hero-date hidden></span>
-                    </div>
-                    <p class="hero-excerpt" data-homepage-hero-excerpt></p>
-                    <a href="#" class="read-more" data-homepage-hero-link>Read Full Story →</a>
-                </div>
-                <div class="hero-visual" data-homepage-hero-image role="img" aria-label="Featured story image"></div>
-            </div>
-
-            <div class="hero-sidebar" data-homepage-sidebar><p role="status">Loading stories...</p></div>
-        </div>
-    </section>
-
-    <!-- Featured Stories Section -->
-    <section class="featured-stories">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title" data-homepage-featured-title>Articles</h2>
-                <a href="Articles.html" class="view-all">View All Stories</a>
-            </div>
-            
-            <div class="stories-grid" data-admin-content="featured"><p role="status">Loading articles...</p></div>
-        </div>
-    </section>
-
-    <!-- Podcast Section -->
-
-
-    <div data-admin-content="tag-sections"></div>
-
-    <!-- Elections Section -->
-    <section class="elections-section">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Elections</h2>
-                <a href="Elections.html" class="view-all">Full Election Coverage</a>
-            </div>
-            
-        
-            
-            <div class="stories-grid" data-admin-content="homepage-elections"><p role="status">Loading stories...</p></div>
-        </div>
-    </section>
-
-    <!-- Perspectives Section -->
-    <section class="perspectives">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Perspectives</h2>
-                <a href="Perspectives.html" class="view-all">View All Perspectives</a>
-            </div>
-            
-            <div class="perspectives-grid" data-admin-content="homepage-perspectives"><p role="status">Loading stories...</p></div>
-        </div>
-    </section>
-
-    <!-- Podcast Section -->
-    <section class="podcast-section">
-        <div class="container podcast-container">
-            <div class="section-header">
-                <h2 class="section-title" data-homepage-podcast-title>Podcast</h2>
-                <a href="Podcast.html" class="view-all">View All Videos</a>
-            </div>
-            <p class="podcast-subtitle" data-homepage-podcast-subtitle>Watch recent podcast videos featuring conversations with African builders, creators, and technology leaders.</p>
-            
-            <div class="podcast-player">
-                <div class="episodes-grid" data-admin-content="podcasts"><p role="status">Loading podcasts...</p></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Newsletter Section -->
-    <section class="newsletter">
-        <div class="container">
-            <h2 class="newsletter-title">Stay Informed</h2>
-            <p class="newsletter-subtitle">Subscribe to our newsletter to get the latest news, updates, and exclusive content delivered directly to your inbox.</p>
-            
-            <button class="subscribe-btn"><a href="https://theangleafrica.substack.com/?utm_source=global-search">Subscribe</a></button>
-        </div>
-    </section>
+    <main>
+      <section class="hero"><div class="container hero-container"><div class="hero-main"><div class="hero-copy"><div class="hero-kicker"><div class="hero-category" data-homepage-hero-category></div><span class="hero-date" data-homepage-hero-kicker></span></div><h1 class="hero-title" data-homepage-hero-title>Loading featured stories...</h1><div class="hero-meta"><span data-homepage-hero-author></span><span data-homepage-hero-date></span></div><p class="hero-excerpt" data-homepage-hero-excerpt></p><a href="Articles.html" class="read-more" data-homepage-hero-link>Read story</a></div><div class="hero-visual" data-homepage-hero-image role="img" aria-label="Featured story image"></div></div><div class="hero-sidebar" data-homepage-sidebar></div></div></section>
+      <section class="featured-stories"><div class="container"><div class="section-header"><h2 class="section-title">Articles</h2></div><div class="stories-grid" data-admin-content="featured"><p role="status">Loading articles...</p></div><div class="section-more"><a class="view-all" href="Articles.html">View All</a></div></div></section>
+      <section class="perspectives"><div class="container"><div class="section-header"><h2 class="section-title">Perspectives</h2></div><div class="stories-grid" data-admin-content="homepage-perspectives"><p role="status">Loading perspectives...</p></div><div class="section-more"><a class="view-all" href="Perspectives.html">View All</a></div></div></section>
+      <section class="podcast-section"><div class="container podcast-container"><div class="section-header"><h2 class="section-title">Latest Podcasts</h2></div><div class="stories-grid" data-admin-content="podcasts"><p role="status">Loading podcasts...</p></div><div class="section-more"><a class="view-all" href="Podcast.html">View All</a></div></div></section>
+    </main>
 
     <!-- Footer -->
     <footer>
@@ -1376,14 +1291,11 @@
                 
                 <div class="footer-column">
                     <h3>Quick Links</h3>
-                    <ul class="footer-links">
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="about-us.html">About Us</a></li>
-                        <li><a href="Elections.html">Elections</a></li>
-                        <li><a href="Perspectives.html">Perspectives</a></li>
-                        <li><a href="Articles.html">Articles</a></li>
-                        <li><a href="Podcast.html">Podcast</a></li>
-                    </ul>
+                    <ul class="footer-links"><li><a href="index.html">Home</a></li>
+                    <li><a href="Articles.html">Articles</a></li>
+                    <li><a href="Perspectives.html">Perspectives</a></li>
+                    <li><a href="Podcast.html">Podcast</a></li>
+                    <li><a href="about-us.html">About Us</a></li></ul>
                 </div>
                 
                 <!-- Company footer column removed -->
@@ -1402,114 +1314,6 @@
             </div>
         </div>
     </footer>
-
-    <script>
-        // Mobile menu toggle (use .tabs-container as nav target and guard elements)
-        window.__angleMobileMenuBound = true;
-        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-        const mainNav = document.querySelector('.tabs-container');
-
-        if (mobileMenuBtn && mainNav) {
-            mobileMenuBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                mainNav.classList.toggle('active');
-                const icon = mobileMenuBtn.querySelector('i');
-                if (mainNav.classList.contains('active')) {
-                    icon.classList.remove('fa-bars');
-                    icon.classList.add('fa-times');
-                } else {
-                    icon.classList.remove('fa-times');
-                    icon.classList.add('fa-bars');
-                }
-            });
-
-            // Close menu when clicking outside on mobile
-            document.addEventListener('click', (event) => {
-                if (window.innerWidth <= 768) {
-                    if (!mainNav.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
-                        mainNav.classList.remove('active');
-                        const icon = mobileMenuBtn.querySelector('i');
-                        if (icon) {
-                            icon.classList.remove('fa-times');
-                            icon.classList.add('fa-bars');
-                        }
-                    }
-                }
-            });
-        }
-        
-        // Tab functionality
-        const tabs = document.querySelectorAll('.tab');
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                tabs.forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                
-                // Scroll to section based on tab clicked
-                const tabText = tab.textContent.trim();
-                if (tabText === 'Perspectives') {
-                    document.querySelector('.perspectives').scrollIntoView({ behavior: 'smooth' });
-                } else if (tabText === 'Podcast') {
-                    document.querySelector('.podcast-section').scrollIntoView({ behavior: 'smooth' });
-                } else if (tabText === 'Elections') {
-                    document.querySelector('.elections-section').scrollIntoView({ behavior: 'smooth' });
-                } else if (tabText === 'Subscribe') {
-                    document.querySelector('.newsletter').scrollIntoView({ behavior: 'smooth' });
-                }
-            });
-        });
-        
-        // Podcast player functionality
-        const playBtn = document.getElementById('play-btn');
-        let isPlaying = false;
-        
-        if (playBtn) {
-            const playIcon = playBtn.querySelector('i');
-            playBtn.addEventListener('click', () => {
-                isPlaying = !isPlaying;
-                if (isPlaying) {
-                    playIcon.classList.remove('fa-play');
-                    playIcon.classList.add('fa-pause');
-                } else {
-                    playIcon.classList.remove('fa-pause');
-                    playIcon.classList.add('fa-play');
-                }
-            });
-        }
-        
-        // Newsletter form submission
-        const newsletterForm = document.querySelector('.newsletter-form');
-        if (newsletterForm) {
-            newsletterForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const email = newsletterForm.querySelector('.newsletter-input').value;
-                alert(`Thank you for subscribing with email: ${email}`);
-                newsletterForm.reset();
-            });
-        }
-        
-        // Smooth scroll for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                const targetId = this.getAttribute('href');
-
-                if (!targetId || !targetId.startsWith('#')) {
-                    return;
-                }
-
-                e.preventDefault();
-                if (targetId === '#') return;
-                
-                const targetElement = document.querySelector(targetId);
-                if(targetElement) {
-                    window.scrollTo({
-                        top: targetElement.offsetTop - 80,
-                        behavior: 'smooth'
-                    });
-                }
-            });
-        });
-    </script>
     <script src="/js/wordpress-adapter.js?v=wp-final-cleanup-1"></script>
     <script src="/js/admin-content.js?v=wp-final-cleanup-1"></script>
     <script src="/js/mobile.js?v=20260604"></script>

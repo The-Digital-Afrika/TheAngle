@@ -13,12 +13,12 @@
     });
   }
 
-  async function readPost(idOrSlug) {
+  async function readPost(idOrSlug, lookupType) {
     if (!window.AngleWordPress) {
       throw new Error('WordPress adapter is not loaded.');
     }
 
-    return await window.AngleWordPress.getPost(idOrSlug);
+    return await window.AngleWordPress.getPost(idOrSlug, lookupType);
   }
 
   function fallbackImage(category) {
@@ -35,6 +35,7 @@
 
   function postImage(post) {
     if (post && post.image) return post.image;
+    if (post && post.mediaType === 'podcast' && /^[A-Za-z0-9_-]{11}$/.test(post.videoId || '')) return 'https://i.ytimg.com/vi/' + post.videoId + '/hqdefault.jpg';
     return fallbackImage(post && post.category);
   }
 
@@ -46,26 +47,15 @@
     return Boolean(youtubeVideoId(value));
   }
 
-  function slugify(value) {
-    return String(value || '')
-      .normalize('NFKD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/&/g, ' and ')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
-      .slice(0, 90);
-  }
-
-  function postSlug(post) {
-    return slugify(post && (post.slug || post.title || post.id));
+  function validSlug(value) {
+    return typeof value === 'string' && /^[a-z0-9-]{1,200}$(?![\s\S])/.test(value);
   }
 
   function articleDetailHref(post) {
     const section = postSection(post || {});
 
     if (section === 'podcast') {
-      return 'Podcast.html?tab=podcast';
+      return 'Podcast.html?video=' + encodeURIComponent(post.videoId || '');
     }
 
     if (section === 'shorts') {
@@ -74,46 +64,31 @@
 
     const route = sectionDetails(section);
 
-    if (post && post.slug) {
+    if (post && validSlug(post.slug)) {
       return route.detail + '?slug=' + encodeURIComponent(post.slug);
     }
 
-    return route.detail + '?id=' + encodeURIComponent(post.id);
+    return '#';
   }
 
   function postSection(post) {
-    const categories = (
-      post.categories || [post.category]
-    ).map(name => String(name || '').toLowerCase().trim());
-
-    if (post.mediaType === 'short' ||
-        categories.some(name => ['short', 'shorts'].includes(name))) {
-      return 'shorts';
-    }
-
-    if (post.mediaType === 'podcast' ||
-        categories.some(name => ['podcast', 'podcasts'].includes(name))) {
-      return 'podcast';
-    }
-
-    if (categories.includes('elections')) return 'elections';
-    if (categories.includes('perspectives')) return 'perspectives';
-    if (categories.includes('policy')) return 'policy';
-
-    if ((post.categoryIds || []).map(Number).includes(5) ||
-        categories.includes('article') ||
-        categories.includes('create article') ||
-        categories.includes('articles')) return 'articles';
-
-    return 'other';
+    // Keep the same priority as article-seo-production.php, based on IDs,
+    // not translated, renamed, missing or reordered embedded category names.
+    const ids = (post.categoryIds || []).map(Number);
+    if (ids.includes(10)) return 'shorts';
+    if (ids.includes(9)) return 'podcast';
+    if (ids.includes(11)) return 'elections';
+    if (ids.includes(12)) return 'perspectives';
+    if (ids.includes(13)) return 'policy';
+    return 'articles';
   }
 
   function sectionDetails(section) {
     const sections = {
       elections: {
-        page: 'Elections.html',
+        page: 'Perspectives.html',
         detail: 'ElectionArticle.html',
-        label: 'Elections'
+        label: 'Perspectives'
       },
       perspectives: {
         page: 'Perspectives.html',
@@ -135,7 +110,7 @@
       const section = postSection(post);
 
       if (section === 'podcast') {
-        return 'Podcast.html?tab=podcast';
+        return 'Podcast.html?video=' + encodeURIComponent(post.videoId || '');
       }
 
       if (section === 'shorts') {
@@ -144,9 +119,8 @@
 
       const route = sectionDetails(section);
 
-      return route.detail + (post.slug
-        ? '?slug=' + encodeURIComponent(post.slug)
-        : '?id=' + encodeURIComponent(post.id));
+      if (validSlug(post.slug)) return route.detail + '?slug=' + encodeURIComponent(post.slug);
+      return '#';
     }
 
     if (post.pdfData && !post.hasPdf) return post.pdfData;
@@ -172,7 +146,7 @@
         <div class="story-content">
           <div class="story-category">${escapeHtml(post.category || 'Articles')}</div>
           <h3 class="story-title">${escapeHtml(post.title)}</h3>
-          <p class="story-excerpt">${escapeHtml(post.excerpt || post.content)}</p>
+          <p class="story-excerpt">${escapeHtml(truncate(post.excerpt || post.content, 150))}</p>
           ${tags}
           <div class="story-meta"><span>${escapeHtml(post.author)}</span></div>
           <span class="read-more">${action} &rarr;</span>
@@ -198,7 +172,7 @@
           <div class="article-meta">
             <span class="article-author">${escapeHtml(post.author)}</span>
           </div>
-          <p class="article-excerpt">${escapeHtml(post.excerpt || post.content)}</p>
+          <p class="article-excerpt">${escapeHtml(truncate(post.excerpt || post.content, 150))}</p>
           ${tags}
           <span class="read-more">${action}</span>
         </div>
@@ -478,48 +452,6 @@
     `;
   }
 
-  function connectSectionHtml() {
-    return `
-      <section class="connect-section">
-        <div class="container">
-          <h2 class="section-title" style="color: black;">Connect With Us</h2>
-          <div class="connect-grid">
-            <div class="connect-card">
-              <h3>Stay Updated</h3>
-              <p>Subscribe to our newsletter for the latest insights on African digital culture, creativity, and innovation.</p>
-              <div class="platform-links">
-                <a href="https://theangleafrica.substack.com/?utm_source=global-search" class="platform-link" target="_blank" rel="noopener">Subscribe to Newsletter</a>
-              </div>
-            </div>
-            <div class="connect-card">
-              <h3>Listen to Our Podcast</h3>
-              <p>Available on all major podcast platforms</p>
-              <div class="platform-links">
-                <a href="https://open.spotify.com/show/2ScSSilPfkwK0DgXZDQR07?si=c93b4312a15e4e51" class="platform-link" target="_blank" rel="noopener">Spotify</a>
-                <a href="https://youtube.com/@theangle.afrika?si=TToWFrhG_6htYPEq" class="platform-link" target="_blank" rel="noopener">YouTube</a>
-                <a href="https://theangleafrica.substack.com/?utm_source=global-search" class="platform-link" target="_blank" rel="noopener">Substack</a>
-              </div>
-            </div>
-            <div class="connect-card">
-              <h3>Follow Our Updates</h3>
-              <p>Stay connected on social media for daily updates and community discussions</p>
-              <div class="social-links">
-                <a href="https://x.com/TheAngle_Afrika" target="_blank" rel="noopener"><i class="fab fa-twitter"></i></a>
-                <a href="https://www.instagram.com/theangle.afrika/" target="_blank" rel="noopener"><i class="fab fa-instagram"></i></a>
-                <a href="https://linkedin.com/the-angle-africa" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i></a>
-                <a href="https://www.tiktok.com/@the.angle.podcast" target="_blank" rel="noopener"><i class="fab fa-tiktok"></i></a>
-                <a href="https://web.facebook.com/people/The-Angle-Africa/61569042767052/" target="_blank" rel="noopener"><i class="fab fa-facebook-f"></i></a>
-              </div>
-              <div class="contact-info">
-                <p><i class="fas fa-map-marker-alt"></i> 41 Juta Street, Braamfontein</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    `;
-  }
-
   function absoluteUrl(value) {
     const raw = String(value || '').trim();
     if (!raw) return window.location.href;
@@ -556,6 +488,32 @@
     upsertHeadElement(`meta[property="${property}"]`, 'meta', { property: property, content: content });
   }
 
+  function robotsDirective(robots, hostname) {
+    if (!['theangle.co.za', 'www.theangle.co.za'].includes(String(hostname || '').toLowerCase())) {
+      return 'noindex, nofollow';
+    }
+    if (robots == null) return 'index, follow';
+    if (typeof robots !== 'object' || (Array.isArray(robots) && robots.length)) return 'noindex, nofollow';
+    return [['index', 'noindex'], ['follow', 'nofollow']].map(([positive, negative]) => {
+      if (!Object.prototype.hasOwnProperty.call(robots, positive)) return positive;
+      const value = typeof robots[positive] === 'string' ? robots[positive].trim().toLowerCase() : '';
+      return value === positive ? positive : negative;
+    }).join(', ');
+  }
+
+  function setRobots(content, preserveServer) {
+    const tags = Array.from(document.head.querySelectorAll('meta[name]'))
+      .filter(tag => String(tag.getAttribute('name') || '').toLowerCase() === 'robots');
+    const serverTag = tags.find(tag => tag.getAttribute('data-angle-seo') === 'server');
+    const primary = (preserveServer && serverTag) || tags[0];
+    if (primary) {
+      tags.filter(tag => tag !== primary).forEach(tag => tag.remove());
+      if (!(preserveServer && serverTag)) primary.setAttribute('content', content);
+    } else {
+      setMetaName('robots', content);
+    }
+  }
+
   function setArticleSeo(post, image) {
     const title = post.metaTitle || post.title || 'Article';
 
@@ -587,17 +545,9 @@
 
     setMetaName('description', description);
 
-    const isStaging = window.location.pathname.startsWith('/');
-
-    const robots = post.seoRobots || {};
-
-    setMetaName('robots', isStaging
-      ? 'noindex, nofollow'
-      : [
-          robots.index || 'index',
-          robots.follow || 'follow'
-        ].join(', ')
-    );
+    const production = ['theangle.co.za', 'www.theangle.co.za']
+      .includes(String(window.location.hostname || '').toLowerCase());
+    setRobots(robotsDirective(post.seoRobots, window.location.hostname), production);
 
     upsertHeadElement('link[rel="canonical"]', 'link', {
       rel: 'canonical',
@@ -653,8 +603,15 @@
 
     const params = new URLSearchParams(window.location.search);
     const id = params.get('id');
-    const slug = slugify(params.get('slug'));
-    const loadedPost = await readPost(id || slug);
+    const slug = params.get('slug');
+    // A supplied slug is used verbatim, with the same validation as PHP.
+    const lookup = params.has('slug') ? (validSlug(slug) ? slug : '') : (/^wp-\d+$/.test(id || '') ? id : '');
+    let loadedPost = null;
+    try {
+      loadedPost = lookup ? await readPost(lookup, params.has('slug') ? 'slug' : 'id') : null;
+    } catch (error) {
+      console.error('Article loading failed:', error);
+    }
     const post = loadedPost && loadedPost.status === 'published' ? loadedPost : null;
 
     let relatedPosts = [];
@@ -671,7 +628,7 @@
       if (categoryId) {
         try {
           let page = 1;
-          let totalPages = 1;
+          let hasMore = false;
 
           do {
             const result =
@@ -687,12 +644,9 @@
               )
             );
 
-            totalPages = result.totalPages;
+            hasMore = result.hasMore;
             page++;
-          } while (
-            relatedPosts.length < 3 &&
-            page <= totalPages
-          );
+          } while (relatedPosts.length < 3 && hasMore && page <= 10000);
 
           relatedPosts = relatedPosts.slice(0, 3);
         } catch (error) {
@@ -738,6 +692,7 @@
     });
 
     if (!post) {
+      setRobots('noindex, nofollow', false);
       detail.innerHTML = `
         <div class="article-container">
           <p class="article-kicker">Article unavailable</p>
@@ -803,7 +758,7 @@
         </div>
       </section>
       ${relatedArticlesHtml(post, relatedPosts)}
-      ${connectSectionHtml()}
+
     `;
     return true;
   }
@@ -945,389 +900,77 @@
   function isRegularArticle(post) {
     const ids = (post.categoryIds || []).map(Number);
 
-    const categories = (post.categories || [post.category])
-      .map(name => String(name || '').toLowerCase().trim());
-
-    const excluded = [
-      'elections', 'perspectives', 'policy',
-      'podcast', 'podcasts', 'short', 'shorts'
-    ];
-
     return post.source === 'wordpress' &&
       post.status === 'published' &&
       post.mediaType === 'article' &&
       ids.includes(5) &&
-      !ids.some(id => [9, 10, 11, 12, 13].includes(id)) &&
-      !categories.some(name => excluded.includes(name));
+      !ids.some(id => [9, 10, 11, 12, 13].includes(id));
   }
 
-  async function renderPaginatedListing(
-    grid,
-    categoryId,
-    section
-  ) {
-    const perPage = 12;
-
-    let page = 1;
-    let totalPages = 1;
-    let loading = false;
-
-    const displayed = new Set();
-
-    const controls = document.createElement('div');
-    controls.style.cssText =
-      'text-align:center;margin:32px 0;';
-
-    const button = document.createElement('button');
-
-    button.type = 'button';
-    button.textContent = 'Load More';
-    button.hidden = true;
-
-    button.style.cssText = `
-      background:#762b2b;
-      color:#fff;
-      border:0;
-      border-radius:30px;
-      padding:14px 32px;
-      font-size:15px;
-      font-weight:600;
-      cursor:pointer;
-    `;
-
+  async function renderPaginatedListing(grid, categoryId, section) {
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
-
-    controls.append(button, status);
-    grid.after(controls);
-
-    grid.replaceChildren();
-
-    async function loadPage() {
-      if (loading) return;
-
-      loading = true;
-      button.disabled = true;
-      button.textContent = 'Loading...';
-      status.textContent = 'Loading articles...';
-
-      try {
-        do {
-          const result =
-            await window.AngleWordPress.getCategoryPosts(
-              categoryId,
-              page,
-              perPage
-            );
-
-          totalPages = result.totalPages;
-
-          const posts = result.posts.filter(post => {
-            if (displayed.has(post.id)) return false;
-
-            if (section === 'articles') {
-              return isRegularArticle(post);
-            }
-
-            return post.mediaType === 'article' &&
-              postSection(post) === section;
-          });
-
-          posts.forEach(post => displayed.add(post.id));
-
-          grid.insertAdjacentHTML(
-            'beforeend',
-            posts.map(createArticleCard).join('')
-          );
-
-          page++;
-
-          if (posts.length) break;
-
-        } while (page <= totalPages);
-
-        status.textContent = displayed.size
-          ? ''
-          : 'No published articles in this category yet.';
-
-        button.hidden = page > totalPages;
-
-      } catch (error) {
-        console.error('Article loading failed:', error);
-
-        status.textContent =
-          'Unable to load articles. Please try again.';
-
-        button.hidden = false;
-
-      } finally {
-        loading = false;
-        button.disabled = false;
-        button.textContent = 'Load More';
+    const button = document.createElement('button');
+    button.type = 'button'; button.textContent = 'Load More'; button.className = 'listing-more'; button.hidden = true;
+    grid.after(button, status); grid.textContent = 'Loading articles...';
+    try {
+      const all = await window.AngleWordPress.getPosts();
+      const posts = all.filter(post => section === 'articles' ? isRegularArticle(post) :
+        post.mediaType === 'article' && ['elections', 'perspectives'].includes(postSection(post)))
+        .sort(window.AngleWordPress.comparePublished);
+      grid.replaceChildren(); let offset = 0;
+      function next() {
+        grid.insertAdjacentHTML('beforeend', posts.slice(offset, offset + 12).map(createArticleCard).join(''));
+        offset += 12; button.hidden = offset >= posts.length;
+        status.textContent = posts.length ? '' : 'No published articles in this category yet.';
       }
-    }
-
-    button.addEventListener('click', loadPage);
-
-    await loadPage();
+      button.addEventListener('click', next); next();
+    } catch (error) { console.error('Article loading failed:', error); grid.textContent = ''; status.textContent = 'Unable to load articles. Please refresh.'; }
   }
 
   async function renderWordPressHomepage() {
     const wp = window.AngleWordPress;
-
-    function isEligibleStory(post) {
-      return post.source === 'wordpress' &&
-        post.status === 'published' &&
-        post.mediaType === 'article' &&
-        ['articles', 'elections', 'perspectives']
-          .includes(postSection(post));
-    }
-
-    function fillSection(selector, posts, renderer, message) {
-      const grid = document.querySelector(selector);
-
-      if (!grid) return;
-
-      grid.innerHTML = posts.length
-        ? posts.map(renderer).join('')
-        : '<p role="status">' + escapeHtml(message) + '</p>';
-    }
-
-    async function retrieve(options, filter, limit) {
-      const posts = [];
-      let page = 1;
-      let totalPages = 1;
-
-      do {
-        const result = await wp.getFilteredPosts({
-          ...options,
-          page
-        });
-
-        posts.push(...result.posts.filter(filter));
-        totalPages = result.totalPages;
-        page++;
-
-      } while (
-        posts.length < limit &&
-        page <= totalPages
-      );
-
-      return posts.slice(0, limit);
-    }
-
-    async function loadHero() {
-      const options = {
-        categories: [5, 11, 12],
-        excludeCategories: [9, 10],
-        limit: 4
-      };
-
-      const [sticky, recent] = await Promise.all([
-        retrieve(
-          {...options, sticky: true},
-          isEligibleStory,
-          1
-        ),
-        retrieve(options, isEligibleStory, 4)
-      ]);
-
-      const stories = Array.from(
-        new Map(
-          [...sticky, ...recent].map(post => [post.id, post])
-        ).values()
-      );
-
-      if (stories.length) {
-        renderMainStory(stories);
-        renderHomepageSidebar(stories);
-        document.body.classList.add('wp-hero-ready');
-      } else {
-        setText(
-          '[data-homepage-hero-title]',
-          'No published stories yet.'
-        );
-
-        setText(
-          '[data-homepage-sidebar]',
-          'No additional stories yet.'
-        );
-      }
-    }
-
-    async function loadFeatured() {
-      const posts = await retrieve({
-        categories: [5],
-        excludeCategories: [9, 10, 11, 12, 13],
-        limit: 6
-      }, isRegularArticle, 6);
-
-      fillSection(
-        '[data-admin-content="featured"]',
-        posts,
-        createStoryCard,
-        'No published articles yet.'
-      );
-    }
-
-    async function loadElections() {
-      const posts = await retrieve({
-        categories: [11],
-        excludeCategories: [9, 10],
-        limit: 3
-      }, post => postSection(post) === 'elections', 3);
-
-      fillSection(
-        '[data-admin-content="homepage-elections"]',
-        posts,
-        createStoryCard,
-        'No published election stories yet.'
-      );
-    }
-
-    async function loadPerspectives() {
-      const posts = await retrieve({
-        categories: [12],
-        excludeCategories: [9, 10, 11],
-        limit: 4
-      }, post => postSection(post) === 'perspectives', 4);
-
-      const grid = document.querySelector(
-        '[data-admin-content="homepage-perspectives"]'
-      );
-
-      if (!grid) return;
-
-      grid.replaceChildren();
-
-      if (!posts.length) {
-        grid.textContent = 'No published perspectives yet.';
-        return;
-      }
-
-      posts.forEach(post => {
-        const item = document.createElement('a');
-
-        item.className = 'perspective-item';
-        item.href = postHref(post);
-        item.style.textDecoration = 'none';
-        item.style.color = 'inherit';
-
-        const image = document.createElement('div');
-        image.className = 'perspective-image';
-
-        image.style.backgroundImage =
-          'url(' + JSON.stringify(postImage(post)) + ')';
-
-        const content = document.createElement('div');
-        content.className = 'perspective-content';
-
-        const title = document.createElement('h3');
-        title.className = 'perspective-title';
-        title.textContent = post.title;
-
-        const author = document.createElement('div');
-        author.className = 'perspective-meta';
-        author.textContent = post.author || 'The Angle';
-
-        content.append(title, author);
-        item.append(image, content);
-        grid.appendChild(item);
-      });
-    }
-
-    async function loadPodcasts() {
-      const posts = await retrieve({
-        categories: [9],
-        limit: 4
-      }, post =>
-        post.mediaType === 'podcast' &&
-        youtubeVideoId(postVideoUrl(post)),
-        4
-      );
-
-      fillSection(
-        '[data-admin-content="podcasts"]',
-        posts,
-        createPodcastVideoCard,
-        'No published podcasts yet.'
-      );
-    }
-
-    async function loadTags() {
-      const tags = (await wp.getTags())
-        .filter(tag => tag.count > 0);
-
-      renderWordPressRibbon(tags);
-
-      const posts = [];
-
-      for (const tag of tags) {
-        const tagged = await retrieve({
-          tags: [tag.id],
-          limit: 3
-        }, () => true, 3);
-
-        posts.push(...tagged);
-      }
-
-      renderTagSections(
-        Array.from(
-          new Map(posts.map(post => [post.id, post])).values()
-        ),
-        tags
-      );
-    }
-
-    async function safeLoad(name, selector, task) {
-      try {
-        await task();
-      } catch (error) {
-        console.error(name + ' loading failed:', error);
-
-        const target = document.querySelector(selector);
-
-        if (target) {
-          target.textContent =
-            'Unable to load content. Please refresh.';
+    const selectors = ['[data-homepage-hero-title]', '[data-admin-content="featured"]', '[data-admin-content="homepage-perspectives"]', '[data-admin-content="podcasts"]'];
+    try {
+      const posts = (await wp.getPosts()).sort((a, b) =>
+        wp.comparePublished(a, b) || Number(String(b.id).replace(/^wp-/, '')) - Number(String(a.id).replace(/^wp-/, '')));
+      const eligible = posts.filter(post => post.source === 'wordpress' && post.status === 'published' &&
+        (post.mediaType === 'article' ||
+        (post.mediaType === 'podcast' && /^[A-Za-z0-9_-]{11}$/.test(post.videoId || ''))));
+      const featured = [...eligible.filter(p => p.sticky), ...eligible.filter(p => !p.sticky)].slice(0, 3);
+      const used = new Set(featured.map(p => p.id));
+      function take(filter, count) { const result = eligible.filter(p => !used.has(p.id) && filter(p)).slice(0, count); result.forEach(p => used.add(p.id)); return result; }
+      const main = featured[0];
+      if (main) {
+        setText('[data-homepage-hero-category]', main.mediaType === 'podcast' ? 'Podcast' : main.category);
+        setText('[data-homepage-hero-kicker]', 'Featured');
+        setText('[data-homepage-hero-title]', main.title); setText('[data-homepage-hero-author]', main.author);
+        setText('[data-homepage-hero-date]', main.originalDateUnknown ? '' : main.date);
+        setText('[data-homepage-hero-excerpt]', truncate(main.excerpt, 190));
+        const image = document.querySelector('[data-homepage-hero-image]');
+        image.style.backgroundImage = 'url(' + JSON.stringify(postImage(main)) + ')'; image.setAttribute('aria-label', main.title);
+        const heroLink = document.querySelector('[data-homepage-hero-link]');
+        heroLink.href = postHref(main);
+        heroLink.textContent = main.mediaType === 'podcast' ? 'Watch Podcast' : 'Read Story';
+        const heroCard = heroLink.closest('.hero-main');
+        if (heroCard) {
+          heroCard.style.cursor = 'pointer';
+          heroCard.addEventListener('click', event => { if (!event.target.closest('a')) window.location.href = heroLink.href; });
         }
-      }
+        document.body.classList.add('wp-hero-ready');
+      } else setText('[data-homepage-hero-title]', 'No published stories yet.');
+      document.querySelector('[data-homepage-sidebar]').innerHTML = featured.slice(1).map(p =>
+        '<article class="sidebar-item"><div class="sidebar-category">' + escapeHtml(p.mediaType === 'podcast' ? 'Podcast' : p.category) + '</div><h2 class="sidebar-title">' + escapeHtml(p.title) + '</h2><div class="sidebar-meta">' + escapeHtml(p.author || 'The Angle') + (p.originalDateUnknown || !p.date ? '' : ' ? ' + escapeHtml(p.date)) + '</div><p class="sidebar-excerpt">' + escapeHtml(truncate(p.excerpt, 140)) + '</p><a class="read-more" href="' + escapeHtml(postHref(p)) + '">Read</a></article>').join('');
+      function fill(selector, items, renderer, empty) { document.querySelector(selector).innerHTML = items.length ? items.map(renderer).join('') : '<p role="status">' + empty + '</p>'; }
+      const availableArticles = eligible.filter(p => !used.has(p.id) && isRegularArticle(p));
+      const articleRow = availableArticles.length >= 3 ? take(isRegularArticle, 3) : [];
+      fill('[data-admin-content="featured"]', articleRow, createStoryCard, 'Explore all published articles on the Articles page.');
+      fill('[data-admin-content="homepage-perspectives"]', take(p => p.mediaType === 'article' && ['elections','perspectives'].includes(postSection(p)), 3), createStoryCard, 'No more published perspectives yet.');
+      fill('[data-admin-content="podcasts"]', take(p => p.mediaType === 'podcast', 3), createPodcastVideoCard, 'No more published podcasts yet.');
+    } catch (error) {
+      console.error('Homepage content loading failed:', error);
+      selectors.forEach(selector => { const node = document.querySelector(selector); if (node) node.textContent = 'Unable to load content. Please refresh.'; });
     }
-
-    await Promise.all([
-      safeLoad(
-        'Main story',
-        '[data-homepage-hero-title]',
-        loadHero
-      ),
-      safeLoad(
-        'Featured articles',
-        '[data-admin-content="featured"]',
-        loadFeatured
-      ),
-      safeLoad(
-        'Elections',
-        '[data-admin-content="homepage-elections"]',
-        loadElections
-      ),
-      safeLoad(
-        'Perspectives',
-        '[data-admin-content="homepage-perspectives"]',
-        loadPerspectives
-      ),
-      safeLoad(
-        'Podcasts',
-        '[data-admin-content="podcasts"]',
-        loadPodcasts
-      ),
-      safeLoad(
-        'Tags',
-        '[data-admin-content="tag-sections"]',
-        loadTags
-      )
-    ]);
-
-    console.log('WordPress homepage loading completed.');
   }
 
   async function render() {

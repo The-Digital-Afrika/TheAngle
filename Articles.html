@@ -703,22 +703,14 @@
         <div class="container header-container">
             <div class="logo"><img src="/Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
             
-            <nav id="main-nav">
-                <ul>
-                    <li><a href="index.html">Home</a></li>
-                    <li><a href="about-us.html">About Us</a></li>
-                    <li><a href="Elections.html">Elections</a></li>
+            <nav id="main-nav" aria-label="Main navigation"><ul><li><a href="index.html">Home</a></li>
+                    <li><a href="Articles.html" class="active" aria-current="page">Articles</a></li>
                     <li><a href="Perspectives.html">Perspectives</a></li>
-                    <li><a href="Articles.html" class="active">Articles</a></li>
                     <li><a href="Podcast.html">Podcast</a></li>
-                    
-                </ul>
-            </nav>
+                    <li><a href="about-us.html">About Us</a></li></ul></nav>
             
             <div class="header-actions">
-                
-                <button class="subscribe-btn"><a href="https://theangleafrica.substack.com/?utm_source=global-search">Subscribe</a></button>
-                <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">
                     <i class="fas fa-bars"></i>
                 </button>
             </div>
@@ -749,46 +741,6 @@
     </section>
 
     <!-- Connect Section -->
-    <section class="connect-section">
-        <div class="container">
-            <h2 class="section-title" style="color: black;">Read & Connect</h2>
-            
-            <div class="connect-grid">
-                <div class="connect-card">
-                    <h3>Subscribe for Articles</h3>
-                    <p>Never miss a feature. Subscribe and get notified about new releases.</p>
-                    <div class="platform-links">
-                        <a href="https://open.spotify.com/show/2ScSSilPfkwK0DgXZDQR07" class="platform-link" target="_blank">Spotify</a>
-                        <a href="https://www.youtube.com/channel/UCf7AJTPSVYzddYLylpfzmDQ" class="platform-link" target="_blank">YouTube</a>
-                        <a href="https://theangleafrica.substack.com/" class="platform-link" target="_blank">Substack</a>
-                    </div>
-                </div>
-                
-                <div class="connect-card">
-                    <h3>Newsletter Updates</h3>
-                    <p>Get article highlights, exclusive content, and behind-the-scenes insights delivered to your inbox.</p>
-                    <div class="platform-links">
-                        <a href="https://theangleafrica.substack.com/?utm_source=global-search" class="platform-link" target="_blank">Subscribe to Newsletter</a>
-                    </div>
-                </div>
-                
-                <div class="connect-card">
-                    <h3>Follow Our Conversations</h3>
-                    <p>Join the discussion on social media and connect with our community of innovators.</p>
-                    <div class="social-links">
-                        <a href="https://x.com/TheAngle_Afrika" target="_blank"><i class="fab fa-twitter"></i></a>
-                        <a href="https://www.instagram.com/theangle.afrika/" target="_blank"><i class="fab fa-instagram"></i></a>
-                        <a href="https://linkedin.com/the-angle-africa" target="_blank"><i class="fab fa-linkedin-in"></i></a>
-                        <a href="https://www.tiktok.com/@the.angle.podcast" target="_blank"><i class="fab fa-tiktok"></i></a>
-                        <a href="https://web.facebook.com/people/The-Angle-Africa/61569042767052/" target="_blank"><i class="fab fa-facebook-f"></i></a>
-                    </div>
-                    <div class="contact-info">
-                        <p><i class="fas fa-map-marker-alt"></i> 41 Juta Street, Braamfontein</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
 
     <!-- Footer -->
     <footer>
@@ -802,14 +754,11 @@
                 
                 <div class="footer-column">
                     <h3>Quick Links</h3>
-                    <ul class="footer-links">
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="about-us.html">About Us</a></li>
-                        <li><a href="Elections.html">Elections</a></li>
-                        <li><a href="Perspectives.html">Perspectives</a></li>
-                        <li><a href="Articles.html">Articles</a></li>
-                        <li><a href="Podcast.html">Podcast</a></li>
-                    </ul>
+                    <ul class="footer-links"><li><a href="index.html">Home</a></li>
+                    <li><a href="Articles.html">Articles</a></li>
+                    <li><a href="Perspectives.html">Perspectives</a></li>
+                    <li><a href="Podcast.html">Podcast</a></li>
+                    <li><a href="about-us.html">About Us</a></li></ul>
                 </div>
                 
                 <!-- Company footer column removed -->
@@ -830,34 +779,6 @@
     </footer>
 
     <script>
-        // Mobile menu toggle
-        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-        const mainNav = document.getElementById('main-nav');
-        
-        mobileMenuBtn.addEventListener('click', () => {
-            mainNav.classList.toggle('active');
-            const icon = mobileMenuBtn.querySelector('i');
-            if (mainNav.classList.contains('active')) {
-                icon.classList.remove('fa-bars');
-                icon.classList.add('fa-times');
-            } else {
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
-            }
-        });
-        
-        // Close menu when clicking outside on mobile
-        document.addEventListener('click', (event) => {
-            if (window.innerWidth <= 768) {
-                if (!mainNav.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
-                    mainNav.classList.remove('active');
-                    const icon = mobileMenuBtn.querySelector('i');
-                    icon.classList.remove('fa-times');
-                    icon.classList.add('fa-bars');
-                }
-            }
-        });
-        
         // Tab functionality
         const tabs = document.querySelectorAll('.tab');
         tabs.forEach(tab => {
