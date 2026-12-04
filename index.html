@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-site-verification" content="RSiQ8H8rs4-TCFGoec2a5Iqg94WkIjysqnX7lBCpRh8" />
     <title>The Angle Africa | Modern News Portal</title>
-    <link rel="icon" type="image/png" href="Logo-1-removebg-preview.png">
+    <link rel="icon" type="image/png" href="/Logo-1-removebg-preview.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -335,7 +335,7 @@
             position: absolute;
             inset: 0;
             z-index: 0;
-            background-image: url('https://images.unsplash.com/photo-1495020689067-958852a7765e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1400&q=85');
+            background-image: none;
             background-position: center;
             background-size: cover;
         }
@@ -1226,543 +1226,76 @@
             }
         }
     </style>
-    <link rel="stylesheet" href="css/responsive.css?v=20260612">
-</head>
+    <link rel="stylesheet" href="/css/responsive.css?v=20260612">
+<link rel="stylesheet" href="/css/content-grids.css?v=1">
+
+<style id="wordpress-homepage-loading">
+    body:not(.wp-hero-ready) [data-homepage-hero-link] {
+        display: none !important;
+    }
+</style>
+<style>
+/* Featured stories and even editorial cards */
+.hero-main, .hero-copy { min-height: 480px; }
+.hero-copy { max-width: 650px; }
+.hero-title { font-size: clamp(2.1rem, 3.6vw, 3.3rem); line-height: 1.12; }
+.hero-sidebar { display: flex !important; flex-direction: column; padding: 0 28px !important; background: #fff !important; }
+.hero-sidebar::before { display: none; }
+.hero-sidebar .sidebar-item { flex: 1; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.hero-sidebar .sidebar-excerpt { margin: 8px 0 12px; line-height: 1.5; }
+.hero-sidebar .read-more { align-self: flex-start; }
+.section-more { text-align: center; margin-top: 32px; }
+.stories-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.featured-stories .story-card:first-child { grid-column: auto; }
+.featured-stories .story-card:first-child .story-image { aspect-ratio: 16 / 10; }
+.featured-stories .story-card:first-child .story-title { font-size: 22px; line-height: 1.3; }
+.featured-stories .story-image { width: 100%; aspect-ratio: 16 / 10; height: auto; background-size: cover; background-position: center; }
+.featured-stories .story-content { flex: 1; display: flex; flex-direction: column; }
+.featured-stories .story-title { font-size: 22px; line-height: 1.3; }
+.featured-stories .story-excerpt { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.featured-stories .story-meta { margin-top: auto; }
+@media (max-width: 800px) { .stories-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 600px) { .stories-grid { grid-template-columns: 1fr !important; } .hero-main, .hero-copy { min-height: 420px; } }
+</style></head>
 <body>
     <!-- Header -->
     <header>
         <div class="container header-container">
-            <div class="logo"><img src="Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
+            <div class="logo"><img src="/Logo-1-removebg-preview.png" alt="The Angle Africa"></div>
             
             <div class="tabs-section">
-                <div class="tabs-container" aria-label="Main navigation">
-                    <div class="tab active"><a href="index.html">Home</a></div>
-                    <div class="tab"><a href="about-us.html">About Us</a></div>
-                    <div class="tab"><a href="Elections.html">Elections</a></div>
-                    <div class="tab"><a href="Perspectives.html">Perspectives</a></div>
-                    <div class="tab"><a href="Articles.html">Articles</a></div>
-                    <div class="tab"><a href="Podcast.html">Podcast</a></div>
-                </div>
-
-            </div>
-            
-            <div class="header-actions">
-                
-                <button class="subscribe-btn"><a href="https://theangleafrica.substack.com/?utm_source=global-search">Subscribe</a></button>
-                <button class="mobile-menu-btn" id="mobile-menu-btn">
+                <div class="tabs-container" aria-label="Main navigation"><div class="tab active"><a href="index.html">Home</a></div><div class="tab"><a href="Articles.html">Articles</a></div><div class="tab"><a href="Perspectives.html">Perspectives</a></div><div class="tab"><a href="Podcast.html">Podcast</a></div><div class="tab"><a href="about-us.html">About Us</a></div></div></div><div class="header-actions">
+                <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" aria-label="Toggle navigation" aria-expanded="false">
                     <i class="fas fa-bars"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <div class="site-ribbon">
-        <div class="container ribbon-container">
-            <span class="ribbon-label">Headlines</span>
-            <div class="ribbon-slider" aria-label="Article keyword links">
-                <div class="ribbon-track">
-                    <a href="Perspectives/AI.html">AI in Africa</a>
-                    <a href="Perspectives/Data.html">Data Centres</a>
-                    <a href="Perspectives/Infrastrature.html">Internet Infrastructure</a>
-                    <a href="Perspectives/money.html">Digital Money</a>
-                    <a href="Perspectives/Market.html">Digital Markets</a>
-                    <a href="Perspectives/growth.html">Data Centre Growth</a>
-                    <a href="Perspectives/agenda.html">Digital Agenda</a>
-                    <a href="Elections/Digital.html">Digital Elections</a>
-                    <a href="Elections/E-Voting.html">E-Voting</a>
-                    <a href="Elections/Social.html">Social Media Democracy</a>
-                    <a href="Perspectives/AI.html">AI in Africa</a>
-                    <a href="Perspectives/Data.html">Data Centres</a>
-                    <a href="Perspectives/Infrastrature.html">Internet Infrastructure</a>
-                    <a href="Perspectives/money.html">Digital Money</a>
-                    <a href="Perspectives/Market.html">Digital Markets</a>
-                    <a href="Perspectives/growth.html">Data Centre Growth</a>
-                    <a href="Perspectives/agenda.html">Digital Agenda</a>
-                    <a href="Elections/Digital.html">Digital Elections</a>
-                    <a href="Elections/E-Voting.html">E-Voting</a>
-                    <a href="Elections/Social.html">Social Media Democracy</a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Hero Section -->
-    <section class="hero">
-        <div class="container hero-container">
-            <div class="hero-main">
-                <div class="hero-copy">
-                    <div class="hero-kicker">
-                        <div class="hero-category" data-homepage-hero-category>Elections</div>
-                        <span class="hero-date" data-homepage-hero-kicker>Featured Analysis</span>
-                    </div>
-                    <h1 class="hero-title" data-homepage-hero-title>Are African elections manipulated by foreign disinformation campaigns?</h1>
-                    <div class="hero-meta">
-                        <span class="hero-author" data-homepage-hero-author>Tom Mboya</span>
-                        <span class="hero-date" data-homepage-hero-date hidden>Apr 17, 2024</span>
-                    </div>
-                    <p class="hero-excerpt" data-homepage-hero-excerpt>2024 is touted as the biggest election year in history. More than 80 national elections are scheduled to take place, affecting the lives of billions of people globally.</p>
-                    <a href="Elections/African.html" class="read-more" data-homepage-hero-link>Read Full Story →</a>
-                </div>
-                <div class="hero-visual" data-homepage-hero-image role="img" aria-label="Newspapers representing election coverage"></div>
-            </div>
-
-            <div class="hero-sidebar">
-                <div class="sidebar-item">
-                    <div class="sidebar-category">Perspectives</div>
-                    <h3 class="sidebar-title">Whose agenda is being served?</h3>
-                    <div class="sidebar-meta">Stanley Moloto</div>
-                    <p style="margin-top:8px;color:var(--text-light);">Understanding the dynamics surrounding AI African data extraction and hidden corporate interests.</p>
-                    <a href="Perspectives/agenda.html" class="read-more" style="display:inline-block;margin-top:10px;">Read →</a>
-                </div>
-
-                <div class="sidebar-item">
-                    <div class="sidebar-category">Articles</div>
-                    <h3 class="sidebar-title">Smart Tech, Broken Systems – Building a Startup in South Africa’s Civic Sector</h3>
-                    <div class="sidebar-meta">Scott Smith</div>
-                    <p style="margin-top:8px;color:var(--text-light);">From landfill billing to AI-powered mining tools, this innovator shows how tech rooted in social impact can still scale.</p>
-                    <a href="Articles/Civic.html" class="read-more" style="display:inline-block;margin-top:10px;">Read →</a>
-                </div>
-
-                <div class="sidebar-item">
-                    <div class="sidebar-category">Articles</div>
-                    <h3 class="sidebar-title">No Bank, No Problem: How This App Is Changing Street Payments</h3>
-                    <div class="sidebar-meta">The Angle</div>
-                    <p style="margin-top:8px;color:var(--text-light);">A look at payment tools built around informal trade, access, and the realities of moving money on the street.</p>
-                    <a href="Articles/Payments.html" class="read-more" style="display:inline-block;margin-top:10px;">Read More</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Featured Stories Section -->
-    <section class="featured-stories">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title" data-homepage-featured-title>Articles</h2>
-                <a href="Articles.html" class="view-all">View All Stories</a>
-            </div>
-            
-            <div class="stories-grid" data-admin-content="featured">
-                <!-- Mixed order: Podcast, Elections, Perspectives, Podcast, Elections, Perspectives -->
-                <article class="story-card">
-                    <div class="story-image" style="background-image: url('https://images.unsplash.com/photo-1633356122102-3fe601e05bd2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Articles</div>
-                        <h3 class="story-title">Wonder Needs a Workflow | Nkululeko Sedibe on Building WonderBooks</h3>
-                        <p class="story-excerpt">Turning phones into learning tools: design choices, impact models, and classroom realities.</p>
-                        <div class="story-meta"><span>Scott Smith</span></div>
-                        <a href="Articles/WonderBooks.html" class="read-more">Read More →</a>
-                    </div>
-                </article>
-
-                <article class="story-card">
-                    <div class="story-image" style="background-image: url('assets/svg/elections-placeholder.svg');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Elections</div>
-                        <h3 class="story-title">Do politicians deliberately sabotage ICT adoption in African elections?</h3>
-                        <p class="story-excerpt">In recent years, there has been a surge in the adoption of ICT tools in global elections, changing how democratic processes run.</p>
-                        <div class="story-meta"><span>Gedion Onyango</span></div>
-                        <a href="Elections/Politicians.html" class="read-more">Read More →</a>
-                    </div>
-                </article>
-
-                <article class="story-card">
-                    <div class="story-image" style="background-image: url('assets/svg/article-placeholder.svg');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Articles</div>
-                        <h3 class="story-title">Smart Tech, Broken Systems: Building a Startup in South Africa's Civic Sector</h3>
-                        <p class="story-excerpt">From landfill billing to AI-powered mining tools, this civic-tech story shows how grounded innovation can still scale.</p>
-                        <div class="story-meta"><span>Scott Smith</span></div>
-                        <a href="Articles/Civic.html" class="read-more">Read More →</a>
-                    </div>
-                </article>
-
-                <article class="story-card">
-                    <div class="story-image" style="background-image: url('assets/svg/policy-placeholder.svg');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Articles</div>
-                        <h3 class="story-title">No Bank, No Problem: How This App Is Changing Street Payments</h3>
-                        <p class="story-excerpt">A look at payment tools built around informal trade, access, and the realities of moving money on the street.</p>
-                        <div class="story-meta"><span>The Angle</span></div>
-                        <a href="Articles/Payments.html" class="read-more">Read More →</a>
-                    </div>
-                </article>
-
-                <article class="story-card">
-                    <div class="story-image" style="background-image: url('assets/svg/perspectives-placeholder.svg');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Articles</div>
-                        <h3 class="story-title">Smart Cities or Digital Surveillance?</h3>
-                        <p class="story-excerpt">Rethinking infrastructure, trust, and control as African cities adopt more connected digital systems.</p>
-                        <div class="story-meta"><span>The Angle</span></div>
-                        <a href="Articles/SmartCities.html" class="read-more">Read More →</a>
-                    </div>
-                </article>
-
-                <article class="story-card">
-                    <div class="story-image" style="background-image: url('assets/svg/article-placeholder.svg');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Articles</div>
-                        <h3 class="story-title">Platforms, Power and Digital Colonialism</h3>
-                        <p class="story-excerpt">A civic-tech lens on power, policy, and platform dependence in a shifting geopolitical age.</p>
-                        <div class="story-meta"><span>The Angle</span></div>
-                        <a href="Articles/Geopolitical.html" class="read-more">Read More →</a>
-                    </div>
-                </article>
-
-                <article class="story-card" hidden>
-                    <div class="story-image" style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Perspectives</div>
-                        <h3 class="story-title">Africa's digital future: The battle for control over Internet infrastructure and data</h3>
-                        <p class="story-excerpt">As connectivity expands, control over cables, data centers, and governance will shape Africa's digital destiny.</p>
-                        <div class="story-meta"><span>Stanley Moloto</span></div>
-                        <a href="Perspectives/Infrastrature.html" class="read-more">Read More →</a>
-                    </div>
-                </article>
-
-                <article class="story-card" hidden>
-                    <div class="story-image" style="background-image: url('https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Articles</div>
-                        <h3 class="story-title">Own Your Mind vs Own the System | Penuel the Black Pen's Hard Reset for South Africa</h3>
-                        <p class="story-excerpt">An unfiltered tour through Penuel Mlotshwa's worldview – freedom with consequences and calls for institutional reform.</p>
-                        <div class="story-meta"><span>Stanley Moloto</span></div>
-                        <a href="Articles/OwnVsMind.html" class="read-more">Read More →</a>
-                    </div>
-                </article>
-
-                <article class="story-card" hidden>
-                    <div class="story-image" style="background-image: url('assets/svg/elections-placeholder.svg');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Elections</div>
-                        <h3 class="story-title">E-voting versus paper ballots</h3>
-                        <p class="story-excerpt">Comparing digital ballot systems with traditional paper voting: risks, benefits, and integrity concerns.</p>
-                        <div class="story-meta"><span>Prof. Colin Thakur</span></div>
-                        <a href="Elections/E-Voting.html" class="read-more">Read More →</a>
-                    </div>
-                </article>
-
-                <article class="story-card" hidden>
-                    <div class="story-image" style="background-image: url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Perspectives</div>
-                        <h3 class="story-title">AI is driving data centre growth in Africa</h3>
-                        <p class="story-excerpt">AI and cloud services are accelerating demand for local data centers to support digital economies.</p>
-                        <div class="story-meta"><span>Juanita Clark</span></div>
-                        <a href="Perspectives/Data.html" class="read-more">Read More →</a>
-                    </div>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <!-- Podcast Section -->
-    <section class="podcast-section-archive" hidden>
-        <div class="container podcast-container">
-            <h2 class="podcast-title">The Angle Podcast</h2>
-            <p class="podcast-subtitle">Listen to our latest episodes featuring in-depth discussions with experts, analysts, and thought leaders.</p>
-
-            <div class="podcast-player">
-                <div class="episodes-grid">
-                    <article class="story-card">
-                        <div class="story-image" style="background-image: url('assets/svg/podcast-placeholder.svg');"></div>
-                        <div class="story-content">
-                            <div class="story-category">Podcast</div>
-                            <h3 class="story-title">Own Your Mind vs Own the System | Penuel the Black Pen's Hard Reset for South Africa</h3>
-                            <p class="story-excerpt">An unfiltered tour through Penuel Mlotshwa's worldview, freedom with consequences, and why South Africa needs a complete reset.</p>
-                            <div class="story-meta">
-                                <span>Stanley Moloto</span>
-                            </div>
-                            <a href="Articles/OwnVsMind.html" class="read-more">Listen →</a>
-                        </div>
-                    </article>
-
-                    <article class="story-card">
-                        <div class="story-image" style="background-image: url('assets/svg/article-placeholder.svg');"></div>
-                        <div class="story-content">
-                            <div class="story-category">Podcast</div>
-                            <h3 class="story-title">Wonder Needs a Workflow | Nkululeko Sedibe on Building WonderBooks</h3>
-                            <p class="story-excerpt">From guilt-free screen time to a hybrid impact model, the iNKULU founder unpacks what it takes to turn phones into learning tools.</p>
-                            <div class="story-meta">
-                                <span>Scott Smith</span>
-                            </div>
-                            <a href="Articles/WonderBooks.html" class="read-more">Listen →</a>
-                        </div>
-                    </article>
-
-                    <article class="story-card">
-                        <div class="story-image" style="background-image: url('assets/svg/perspectives-placeholder.svg');"></div>
-                        <div class="story-content">
-                            <div class="story-category">Podcast</div>
-                            <h3 class="story-title">Stage to Sandbox: Building Africa's Leading Digital Festival</h3>
-                            <p class="story-excerpt">Decentralising the festival, centering African immersive work, and building a sustainable ecosystem with Alby Michaels.</p>
-                            <div class="story-meta">
-                                <span>Stanley Moloto</span>
-                            </div>
-                            <a href="Articles/Sandbox.html" class="read-more">Listen →</a>
-                        </div>
-                    </article>
-
-                    <article class="story-card">
-                        <div class="story-image" style="background-image: url('assets/svg/podcast-placeholder.svg');"></div>
-                        <div class="story-content">
-                            <div class="story-category">Podcast</div>
-                            <h3 class="story-title">From Farm to VR: The Unlikely Journey of MetaRick</h3>
-                            <p class="story-excerpt">How South African technologist Rick Treweek built worlds and community in the metaverse.</p>
-                            <div class="story-meta">
-                                <span>Scott Smith</span>
-                            </div>
-                            <a href="Articles/Farm.html" class="read-more">Listen →</a>
-                        </div>
-                    </article>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <div data-admin-content="tag-sections" hidden></div>
-
-    <!-- Elections Section -->
-    <section class="elections-section">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Elections</h2>
-                <a href="Elections.html" class="view-all">Full Election Coverage</a>
-            </div>
-            
-        
-            
-            <div class="stories-grid">
-                <article class="story-card">
-                    <div class="story-image" style="background-image: url('https://images.unsplash.com/photo-1557804506-669a67965ba0?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Elections</div>
-                        <h3 class="story-title">Voter Turnout Expected to Break Records</h3>
-                        <p class="story-excerpt">Early voting data suggests unprecedented participation in the upcoming national elections.</p>
-                        <div class="story-meta">
-                            <span>James Okafor</span>
-                        </div>
-                    </div>
-                </article>
-                
-                <article class="story-card">
-                    <div class="story-image" style="background-image: url('https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Politics</div>
-                        <h3 class="story-title">Youth Vote Could Decide Election Outcome</h3>
-                        <p class="story-excerpt">Analysis shows young voters are more engaged than ever, potentially swaying tight races.</p>
-                        <div class="story-meta">
-                            <span>Sarah Johnson</span>
-                        </div>
-                    </div>
-                </article>
-                
-                <article class="story-card">
-                    <div class="story-image" style="background-image: url('assets/articles/economic-policies-candidates.jpeg');"></div>
-                    <div class="story-content">
-                        <div class="story-category">Policy</div>
-                        <h3 class="story-title">Economic Policies of Leading Candidates</h3>
-                        <p class="story-excerpt">A comparative analysis of tax plans, spending proposals, and economic vision.</p>
-                        <div class="story-meta">
-                            <span>Michael Chen</span>
-                        </div>
-                    </div>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <!-- Perspectives Section -->
-    <section class="perspectives">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">Perspectives</h2>
-                <a href="Perspectives.html" class="view-all">View All Perspectives</a>
-            </div>
-            
-            <div class="perspectives-grid">
-                <div class="perspective-item">
-                    <div class="perspective-image" style="background-image: url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
-                    <div class="perspective-content">
-                        <h3 class="perspective-title">Africa's digital future: The battle for control over Internet infrastructure and data</h3>
-                        <div class="perspective-meta">Stanley Moloto</div>
-                    </div>
-                </div>
-
-                <div class="perspective-item">
-                    <div class="perspective-image" style="background-image: url('https://images.unsplash.com/photo-1676299081847-824916de030a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
-                    <div class="perspective-content">
-                        <h3 class="perspective-title">Treat your AI like a toddler</h3>
-                        <div class="perspective-meta">Clint Payne</div>
-                    </div>
-                </div>
-
-                <div class="perspective-item">
-                    <div class="perspective-image" style="background-image: url('https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
-                    <div class="perspective-content">
-                        <h3 class="perspective-title">AI is driving data centre growth in Africa</h3>
-                        <div class="perspective-meta">Juanita Clark</div>
-                    </div>
-                </div>
-
-                <div class="perspective-item">
-                    <div class="perspective-image" style="background-image: url('https://images.unsplash.com/photo-1573164713712-03790a178651?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
-                    <div class="perspective-content">
-                        <h3 class="perspective-title">Africa's data centre market and digital transformation pathways</h3>
-                        <div class="perspective-meta">Chudi Okoye</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Podcast Section -->
-    <section class="podcast-section">
-        <div class="container podcast-container">
-            <div class="section-header">
-                <h2 class="section-title" data-homepage-podcast-title>Podcast</h2>
-                <a href="Podcast.html" class="view-all">View All Videos</a>
-            </div>
-            <p class="podcast-subtitle" data-homepage-podcast-subtitle>Watch recent podcast videos featuring conversations with African builders, creators, and technology leaders.</p>
-            
-            <div class="podcast-player">
-                <div class="episodes-grid" data-admin-content="podcasts">
-                    <article class="story-card">
-                        <div class="video-embed">
-                            <iframe src="https://www.youtube-nocookie.com/embed/DfAGiqP77YM?rel=0" title="From Engineering Student to Building SA's Content Infrastructure" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                        </div>
-                        <div class="story-content">
-                            <div class="story-category">Podcast</div>
-                            <h3 class="story-title">From Engineering Student to Building SA's Content Infrastructure</h3>
-                            <p class="story-excerpt">Ndivho Manginya joins The Angle to discuss content infrastructure, ownership, and Africa's digital future.</p>
-                            <div class="story-meta">
-                                <span>The Angle</span>
-                            </div>
-                            <a href="https://www.youtube.com/watch?v=DfAGiqP77YM" target="_blank" rel="noopener" class="read-more">Watch Video →</a>
-                        </div>
-                    </article>
-
-                    <article class="story-card">
-                        <div class="video-embed">
-                            <iframe src="https://www.youtube-nocookie.com/embed/isVLpcR6YYE?rel=0" title="From Township Streets to Tech Publishing" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                        </div>
-                        <div class="story-content">
-                            <div class="story-category">Podcast</div>
-                            <h3 class="story-title">From Township Streets to Tech Publishing</h3>
-                            <p class="story-excerpt">Philiso Sebole shares the journey behind Tech Publish and the stories missing from mainstream tech media.</p>
-                            <div class="story-meta">
-                                <span>The Angle</span>
-                            </div>
-                            <a href="https://www.youtube.com/watch?v=isVLpcR6YYE" target="_blank" rel="noopener" class="read-more">Watch Video →</a>
-                        </div>
-                    </article>
-
-                    <article class="story-card">
-                        <div class="video-embed">
-                            <iframe src="https://www.youtube-nocookie.com/embed/plKV5LMsq3M?rel=0" title="Africa's Talking Is Building a Marketplace for Devs" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-                        </div>
-                        <div class="story-content">
-                            <div class="story-category">Podcast</div>
-                            <h3 class="story-title">Africa's Talking Is Building a Marketplace for Devs</h3>
-                            <p class="story-excerpt">A conversation about developer ecosystems, platforms, and the next generation of African builders.</p>
-                            <div class="story-meta">
-                                <span>The Angle</span>
-                            </div>
-                            <a href="https://www.youtube.com/watch?v=plKV5LMsq3M" target="_blank" rel="noopener" class="read-more">Watch Video →</a>
-                        </div>
-                    </article>
-
-                    <!-- Episode 1 -->
-                    <article class="story-card" hidden>
-                        <div class="story-image" style="background-image: url('https://i.ytimg.com/vi/DfAGiqP77YM/hqdefault.jpg');"></div>
-                        <div class="story-content">
-                            <div class="story-category">Podcast</div>
-                            <h3 class="story-title">From Engineering Student to Building SA's Content Infrastructure</h3>
-                            <p class="story-excerpt">An unfiltered tour through Penuel Mlotshwa's worldview – freedom with consequences, schools as daycare, SMEs as a 'scam,' and why South Africa needs a complete reset.</p>
-                            <div class="story-meta">
-                                <span>The Angle</span>
-                            </div>
-                            <a href="Articles/OwnVsMind.html" class="read-more">Read More →</a>
-                        </div>
-                    </article>
-
-                    <!-- Episode 2 -->
-                    <article class="story-card" hidden>
-                        <div class="story-image" style="background-image: url('https://images.unsplash.com/photo-1633356122102-3fe601e05bd2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
-                        <div class="story-content">
-                            <div class="story-category">Articles</div>
-                            <h3 class="story-title">Wonder Needs a Workflow | Nkululeko Sedibe on Building WonderBooks</h3>
-                            <p class="story-excerpt">From 'guilt-free screen time' to a hybrid impact model, the iNKULU founder unpacks what it really takes to turn phones into learning tools for South African classrooms.</p>
-                            <div class="story-meta">
-                                <span>Scott Smith</span>
-                            </div>
-                            <a href="Articles/WonderBooks.html" class="read-more">Read More →</a>
-                        </div>
-                    </article>
-
-                    <!-- Episode 3 -->
-                    <article class="story-card" hidden>
-                        <div class="story-image" style="background-image: url('https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');"></div>
-                        <div class="story-content">
-                            <div class="story-category">Articles</div>
-                            <h3 class="story-title">Stage to Sandbox: Building Africa's Leading Digital Festival</h3>
-                            <p class="story-excerpt">Decentralising the festival, centering African immersive work, and building a sustainable ecosystem – one hard decision at a time with Alby Michaels.</p>
-                            <div class="story-meta">
-                                <span>Stanley Moloto</span>
-                            </div>
-                            <a href="Articles/Sandbox.html" class="read-more">Read More →</a>
-                        </div>
-                    </article>
-
-                    <!-- Episode 4 -->
-                    <article class="story-card" hidden>
-                        <div class="story-image" style="background-image: url('assets/svg/podcast-placeholder.svg');"></div>
-                        <div class="story-content">
-                            <div class="story-category">Articles</div>
-                            <h3 class="story-title">From Farm to VR – The Unlikely Journey of MetaRick</h3>
-                            <p class="story-excerpt">Exploring how South African technologist Rick Treweek built worlds—and community—in the metaverse, from rural beginnings to virtual reality innovation.</p>
-                            <div class="story-meta">
-                                <span>Scott Smith</span>
-                            </div>
-                            <a href="Articles/Farm.html" class="read-more">Read More →</a>
-                        </div>
-                    </article>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Newsletter Section -->
-    <section class="newsletter">
-        <div class="container">
-            <h2 class="newsletter-title">Stay Informed</h2>
-            <p class="newsletter-subtitle">Subscribe to our newsletter to get the latest news, updates, and exclusive content delivered directly to your inbox.</p>
-            
-            <button class="subscribe-btn"><a href="https://theangleafrica.substack.com/?utm_source=global-search">Subscribe</a></button>
-        </div>
-    </section>
+    <main>
+      <section class="hero"><div class="container hero-container"><div class="hero-main"><div class="hero-copy"><div class="hero-kicker"><div class="hero-category" data-homepage-hero-category></div><span class="hero-date" data-homepage-hero-kicker></span></div><h1 class="hero-title" data-homepage-hero-title>Loading featured stories...</h1><div class="hero-meta"><span data-homepage-hero-author></span><span data-homepage-hero-date></span></div><p class="hero-excerpt" data-homepage-hero-excerpt></p><a href="Articles.html" class="read-more" data-homepage-hero-link>Read story</a></div><div class="hero-visual" data-homepage-hero-image role="img" aria-label="Featured story image"></div></div><div class="hero-sidebar" data-homepage-sidebar></div></div></section>
+      <section class="featured-stories"><div class="container"><div class="section-header"><h2 class="section-title">Articles</h2></div><div class="stories-grid" data-admin-content="featured"><p role="status">Loading articles...</p></div><div class="section-more"><a class="view-all" href="Articles.html">View All</a></div></div></section>
+      <section class="perspectives"><div class="container"><div class="section-header"><h2 class="section-title">Perspectives</h2></div><div class="stories-grid" data-admin-content="homepage-perspectives"><p role="status">Loading perspectives...</p></div><div class="section-more"><a class="view-all" href="Perspectives.html">View All</a></div></div></section>
+      <section class="podcast-section"><div class="container podcast-container"><div class="section-header"><h2 class="section-title">Latest Podcasts</h2></div><div class="stories-grid" data-admin-content="podcasts"><p role="status">Loading podcasts...</p></div><div class="section-more"><a class="view-all" href="Podcast.html">View All</a></div></div></section>
+    </main>
 
     <!-- Footer -->
     <footer>
         <div class="container">
             <div class="footer-grid">
                 <div class="footer-column">
-                    <h3><img src="assets/brand/angle_logo.png" alt="The Angle Africa" class="footer-logo"></h3>
+                    <h3><img src="/assets/brand/angle_logo.png" alt="The Angle Africa" class="footer-logo"></h3>
                     <p style="color: #cccccc; margin-bottom: 20px;">Delivering accurate, timely, and impactful news from Africa and around the world. Our mission is to inform, educate, and inspire.</p>
                    
                 </div>
                 
                 <div class="footer-column">
                     <h3>Quick Links</h3>
-                    <ul class="footer-links">
-                        <li><a href="index.html">Home</a></li>
-                        <li><a href="about-us.html">About Us</a></li>
-                        <li><a href="Elections.html">Elections</a></li>
-                        <li><a href="Perspectives.html">Perspectives</a></li>
-                        <li><a href="Articles.html">Articles</a></li>
-                        <li><a href="Podcast.html">Podcast</a></li>
-                    </ul>
+                    <ul class="footer-links"><li><a href="index.html">Home</a></li>
+                    <li><a href="Articles.html">Articles</a></li>
+                    <li><a href="Perspectives.html">Perspectives</a></li>
+                    <li><a href="Podcast.html">Podcast</a></li>
+                    <li><a href="about-us.html">About Us</a></li></ul>
                 </div>
                 
                 <!-- Company footer column removed -->
@@ -1781,110 +1314,8 @@
             </div>
         </div>
     </footer>
-
-    <script>
-        // Mobile menu toggle (use .tabs-container as nav target and guard elements)
-        window.__angleMobileMenuBound = true;
-        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-        const mainNav = document.querySelector('.tabs-container');
-
-        if (mobileMenuBtn && mainNav) {
-            mobileMenuBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                mainNav.classList.toggle('active');
-                const icon = mobileMenuBtn.querySelector('i');
-                if (mainNav.classList.contains('active')) {
-                    icon.classList.remove('fa-bars');
-                    icon.classList.add('fa-times');
-                } else {
-                    icon.classList.remove('fa-times');
-                    icon.classList.add('fa-bars');
-                }
-            });
-
-            // Close menu when clicking outside on mobile
-            document.addEventListener('click', (event) => {
-                if (window.innerWidth <= 768) {
-                    if (!mainNav.contains(event.target) && !mobileMenuBtn.contains(event.target)) {
-                        mainNav.classList.remove('active');
-                        const icon = mobileMenuBtn.querySelector('i');
-                        if (icon) {
-                            icon.classList.remove('fa-times');
-                            icon.classList.add('fa-bars');
-                        }
-                    }
-                }
-            });
-        }
-        
-        // Tab functionality
-        const tabs = document.querySelectorAll('.tab');
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                tabs.forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                
-                // Scroll to section based on tab clicked
-                const tabText = tab.textContent.trim();
-                if (tabText === 'Perspectives') {
-                    document.querySelector('.perspectives').scrollIntoView({ behavior: 'smooth' });
-                } else if (tabText === 'Podcast') {
-                    document.querySelector('.podcast-section').scrollIntoView({ behavior: 'smooth' });
-                } else if (tabText === 'Elections') {
-                    document.querySelector('.elections-section').scrollIntoView({ behavior: 'smooth' });
-                } else if (tabText === 'Subscribe') {
-                    document.querySelector('.newsletter').scrollIntoView({ behavior: 'smooth' });
-                }
-            });
-        });
-        
-        // Podcast player functionality
-        const playBtn = document.getElementById('play-btn');
-        let isPlaying = false;
-        
-        if (playBtn) {
-            const playIcon = playBtn.querySelector('i');
-            playBtn.addEventListener('click', () => {
-                isPlaying = !isPlaying;
-                if (isPlaying) {
-                    playIcon.classList.remove('fa-play');
-                    playIcon.classList.add('fa-pause');
-                } else {
-                    playIcon.classList.remove('fa-pause');
-                    playIcon.classList.add('fa-play');
-                }
-            });
-        }
-        
-        // Newsletter form submission
-        const newsletterForm = document.querySelector('.newsletter-form');
-        if (newsletterForm) {
-            newsletterForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const email = newsletterForm.querySelector('.newsletter-input').value;
-                alert(`Thank you for subscribing with email: ${email}`);
-                newsletterForm.reset();
-            });
-        }
-        
-        // Smooth scroll for anchor links
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                const targetId = this.getAttribute('href');
-                if(targetId === '#') return;
-                
-                const targetElement = document.querySelector(targetId);
-                if(targetElement) {
-                    window.scrollTo({
-                        top: targetElement.offsetTop - 80,
-                        behavior: 'smooth'
-                    });
-                }
-            });
-        });
-    </script>
-    <script src="js/admin-content.js?v=20261103post-api-v2"></script>
-    <script src="js/mobile.js?v=20260604"></script>
+    <script src="/js/wordpress-adapter.js?v=wp-final-cleanup-1"></script>
+    <script src="/js/admin-content.js?v=wp-final-cleanup-1"></script>
+    <script src="/js/mobile.js?v=20260604"></script>
 </body>
 </html>
