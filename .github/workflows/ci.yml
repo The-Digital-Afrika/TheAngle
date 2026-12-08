@@ -1,0 +1,94 @@
+name: Continuous integration
+
+on:
+  push:
+    branches: [Mbali, main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate frontend and SEO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@bf6b4fbd49ca58e4608c9c89fba0b8d90bd2a39f # 2.35.5
+        with:
+          php-version: '8.3'
+          extensions: curl
+          coverage: none
+
+      - name: Verify runtime versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node -e "if (Number(process.versions.node.split('.')[0]) !== 22) process.exit(1)"
+          php -r 'if (PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 3 || !extension_loaded("curl")) exit(1);'
+
+      - name: Validate tracked JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          git ls-files -z -- '*.js' | xargs -0 -r -n 1 node --check
+
+      - name: Validate PHP syntax
+        run: php -l server/article-seo-production.php
+
+      - name: Run regression suites without skips
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=tap tests/wordpress-routing.test.js tests/seo-indexing.test.js | tee "$RUNNER_TEMP/angle-tests.tap"
+          awk '
+            /^# tests / { tests = $3; seen_tests = 1 }
+            /^# skipped / { skipped = $3; seen_skipped = 1 }
+            /^# todo / { todo = $3; seen_todo = 1 }
+            /^# cancelled / { cancelled = $3; seen_cancelled = 1 }
+            END {
+              if (!seen_tests || !seen_skipped || !seen_todo || !seen_cancelled ||
+                  tests < 18 || skipped != 0 || todo != 0 || cancelled != 0) {
+                print "Expected at least 18 tests, with no skips, todos or cancellations." > "/dev/stderr"
+                exit 1
+              }
+            }
+          ' "$RUNNER_TEMP/angle-tests.tap"
+
+      - name: Verify production files and retired backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in \
+            index.html Article.html Articles.html ElectionArticle.html Elections.html \
+            PerspectiveArticle.html Perspectives.html Podcast.html about-us.html \
+            css/responsive.css css/content-grids.css js/mobile.js js/admin-content.js \
+            js/wordpress-adapter.js js/wordpress-podcasts.js js/vendor/purify.min.js \
+            Logo-1-removebg-preview.png assets/brand/angle_logo.png \
+            server/article-seo-production.php; do
+            if [[ ! -s "$file" ]]; then echo "Missing or empty required file: $file" >&2; exit 1; fi
+          done
+          for file in \
+            Admin.html Angle-Admin-Standalone.html Angle_Admin_code.txt TheAngle/Angle/Admin.html \
+            js/admin.js server.js start-admin-server.bat \
+            data/admin-posts.json data/admin-authors.json data/admin-tags.json \
+            data/homepage-settings.json staging/Admin.html staging/server.js \
+            staging/js/admin.js staging/js/admin-content.js staging/start-admin-server.bat; do
+            if [[ -e "$file" ]] || git ls-files --error-unmatch -- "$file" >/dev/null 2>&1; then
+              echo "Retired backend or publishing data found: $file" >&2
+              exit 1
+            fi
+          done
